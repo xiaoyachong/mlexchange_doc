@@ -432,3 +432,97 @@ rm ~/Downloads/priv_key.pem ~/Downloads/priv_key.jwk ~/Downloads/pub_key.pem ~/D
   - capacity (section 6).
 
   Add them to the timing doc for the run.
+
+## 12. More commands used during the 16-GPU test
+
+These were used yesterday but aren't covered above.
+
+### Recent jobs and allocation (NERSC)
+
+```bash
+sacct -u $USER -S now-30minutes --format=JobID,JobName%25,QOS,State,NNodes     # did any job get submitted recently?
+iris balance -p <project> 2>/dev/null || sshare -A <account>                    # allocation balance / usage
+```
+
+### Per-replica startup detail (NERSC)
+
+Log created, then first vLLM line (the gap is the Python and vLLM imports from CFS), then ready:
+
+```bash
+for f in $R/nodes/node-*/model-*.log; do
+  c=$(stat -c %W "$f"); [ "$c" = 0 -o "$c" = - ] && c=""
+  first=$(grep -m1 -oE 'INFO [0-9]{2}-[0-9]{2} [0-9:]{8}' "$f" | awk '{print $3}')
+  ready=$(grep -m1 "init engine" "$f" | grep -oE '[0-9]{2}-[0-9]{2} [0-9:]{8}' | awk '{print $2}')
+  printf "%s/%s  created %s  first-log %s  ready %s\n" "$(basename $(dirname $f))" "$(basename $f)" "${c:+$(date -d @$c +%T)}" "$first" "$ready"
+done
+```
+
+vLLM's own breakdown for one node (weights, torch.compile, CUDA graphs, engine init):
+
+```bash
+grep -hE "Model loading took|torch.compile takes|Graph capturing finished|init engine .* took" $R/nodes/node-0000/model-*.log | cut -c1-170
+```
+
+### Is Perlmutter degraded or in maintenance? (NERSC)
+
+```bash
+scontrol show res 2>/dev/null | grep -iE "ReservationName|StartTime|Flags=MAINT" | head
+sinfo -p gpu_ss11 -o "%a %D %t" | head
+motd | head -30
+```
+
+The public status page is `https://www.nersc.gov/live-status/motd/`. Click a "Degraded" item to see its notes.
+
+### Final status per frame on the Mac (after the sync)
+
+This takes the highest attempt per frame, so it matches the NERSC split once the sync is complete:
+
+```bash
+RUN=$(ls -td ~/forge-runs/2026* | head -1)
+cat $(find $RUN/records -name "*.jsonl") | python3 -c "
+import sys,json,collections as c
+best={}
+for l in sys.stdin:
+    r=json.loads(l); k=r['image_id']
+    if k not in best or r.get('attempt',1)>=best[k].get('attempt',1): best[k]=r
+v=best.values()
+print('frames',len(best),'| attempts',c.Counter(r.get('attempt',1) for r in v))
+print('provenance',c.Counter(r.get('provenance') or 'agent' for r in v))
+print('final error_kind',c.Counter(r.get('error_kind') for r in v if r.get('error_kind')))"
+```
+
+If this shows no attempt-3 records or no fallbacks while NERSC has them, the sync hasn't finished (section 9).
+
+### Keep the Mac awake while watching (Mac)
+
+```bash
+caffeinate -i      # Ctrl+C to stop; closing the lid still sleeps the Mac
+```
+
+Sleep pauses the gateway (no sync, no Stop), but the NERSC job carries on. The sync resumes on wake. Run `docker restart fleet-viewer-api` if it doesn't.
+
+### Gateway image and container (Mac)
+
+After code changes that the gateway uses (for example `resources.py`), rebuild, because the image contains a copy of the code:
+
+```bash
+cd <path to forge_nersc>
+docker build --platform linux/amd64 -f deploy/fleet-worker/Dockerfile -t forge-fleet-worker:nersc .
+docker rm -f fleet-viewer-api
+docker run -d --name fleet-viewer-api --platform linux/amd64 -p 127.0.0.1:8002:8002 \
+  -e FORGE_FLEET_RUNS_DIR=/work -e FORGE_NERSC_CONFIG=/work/_config/fleet_hpc.json \
+  -e FORGE_FLEET_VIEWER_READ_ONLY=0 -e ADMIN_API_KEY=<your-admin-key> \
+  -v "$HOME/forge-runs:/work" -v "$HOME/nersc-keys:/nersc:ro" --user $(id -u):$(id -g) \
+  --entrypoint uvicorn forge-fleet-worker:nersc forge.api.fleet_viewer_app:app --host 0.0.0.0 --port 8002
+sleep 45; curl -s localhost:8002/healthz; echo
+```
+
+The admin key must match `kg_admin_key_v1` in the browser's Local Storage. To see which key a running container uses:
+
+```bash
+docker inspect fleet-viewer-api --format '{{range .Config.Env}}{{println .}}{{end}}' | grep ADMIN_API_KEY
+```
+
+### Not done yet
+
+The 200 answers haven't been scored against the known labels. The run page's Review tab, or `POST /api/fleet/runs/<run>/score`, is the route to try.
