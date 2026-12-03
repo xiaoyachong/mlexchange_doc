@@ -433,6 +433,38 @@ python3 -m json.tool fleet_hpc.json > /dev/null && echo "JSON OK"
 
 Downloads: `hf download openai/gpt-oss-20b --local-dir $PSCRATCH/models/gpt-oss-20b` (~41 GB incl. `original/` and `metal/` copies that vLLM does not need). Meta Llama repos are gated per model (I-22).
 
+
+### 7.6 Scale-up runs: 100 agents, simulated vs real data (Dec 1–2)
+
+100 agents on 4 nodes × 4 A100 (16 vLLM servers with gpt-oss-20b, 25 agents per node), 200 frames each. Details:
+
+- [`100agent-fleet-test-timing.md`](100agent-fleet-test-timing.md): simulated data, Dec 1 run and the fast-sync re-run on Dec 2.
+- [`exp1-giwaxs-100agent-run.md`](exp1-giwaxs-100agent-run.md): real data, including a first attempt that timed out and the LLM startup fix.
+
+| | Simulated data (demo200, 128 MB) | Real data (exp1_200, 891 MB) |
+|---|---|---|
+| Task | Classify the pattern (benchmark) | Index film peaks & identify lattice |
+| Scrutiny | Thorough, baseline on | Thorough, baseline on |
+| Launch → job submitted | 7.2 min | 11.5 min (890 MB upload took 9.7 min) |
+| Job start → all 16 LLM servers ready | 17.6 min | ≤10.6 min (startup fix) |
+| Agent work | 11.4 min | 50.2 min |
+| Slurm job total | 31.6 min | 62.6 min |
+| Job end → all results on the Mac | 1.8 min | under 1 min |
+| **Launch → all results** | **~41 min** | **~75 min** |
+
+Agent attempts per frame on the real data (max 3), and how each frame ended:
+
+| Agent attempts | Agent answer | Baseline fallback | No result (`ValueError`) | Frames |
+|---|---|---|---|---|
+| 1 | 5 | – | – | 5 |
+| 2 | 4 | 114 | – | 118 |
+| 3 | 54 | – | 23 | 77 |
+| **Total** | **63 (32%)** | **114 (57%)** | **23 (12%)** | **200** |
+
+That's 472 agent attempts for 200 frames. Most rejections are correct: the recipe tries cubic lattices only, and these organic films show lamellar and π-π peaks. The `ValueError`s are gpt-oss tool calls that vLLM's parser can't read.
+
+**LLM startup fix** (branch `xchong/skip-dlpack-jit`): every vLLM server tried to JIT-build an optional torch DLPack addon. The build always fails here (the warning in §4.3 / I-5), and the servers took turns doing it under one shared lock in `$PSCRATCH/.cache/tvm-ffi`. That serialized model loading across all 16 servers: ~8 min on a normal day, ~27 min on a slow-CFS day, which caused a timeout. Setting `TVM_FFI_DISABLE_TORCH_C_DLPACK=1` in `models.py` makes all 16 load in parallel in ~49 s. The §4.3 warm-up never produced a cached build: the folder only ever held a `.lock` file.
+
 ---
 
 ## 8. Issues and errors encountered

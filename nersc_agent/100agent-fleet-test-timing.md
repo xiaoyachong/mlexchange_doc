@@ -348,11 +348,74 @@ print(f"lag NERSC->Mac: median {lags[len(lags)//2]/60:.1f} min, max {lags[-1]/60
 PY
 ```
 
-## 11. Follow-ups
+## 11. Re-run with the fast-sync fix (Dec 2)
+
+This is the same test as above (`prod-4node-100`, 100 agents, demo200, gpt-oss-20b) on branch `xchong/fast-sync`, which adds three changes to `xchong/fleet-scale`:
+
+- the gateway downloads records **before** evidence;
+- it downloads **8 files in parallel**, reusing one SFAPI client per thread;
+- each upload thread reuses one client, and `upload_concurrency` is raised from 2 to 4 (`fleet_hpc.json`).
+
+| Item | Value |
+|---|---|
+| Run | `20261202-214817-demo200-100agent-fastsync` |
+| Slurm job | 62445390, premium, 4 nodes, COMPLETED |
+| Final results | 200 frames: **189 agent answers, 11 baseline fallbacks**; 320 attempts (83 `ValueError`, 48 `no_record_submitted`) |
+
+### Timeline (Pacific, Dec 2)
+
+| Stage | Start | End | Duration |
+|---|---|---|---|
+| Preflight + packing frames | 13:48:17 | 13:49:34 | 1.3 min |
+| Upload 203 chunks (127.8 MB) | 13:49:34 | 13:55:09 | **5.6 min** (~36 chunks/min) |
+| Job submitted | 13:55:28 | | **7.2 min after launch** |
+| Queue wait | 13:55:24 | 13:55:39 | 15 s |
+| Node startup + LLM setup (16 servers, parallel) | 13:55:39 | 14:13:14 | 17.6 min (weights 106–573 s per server) |
+| Agents released (`go.json`) | 14:13:14 | 14:14:51 | 1.6 min |
+| Agent work | 14:14:51 | 14:26:17 | 11.4 min (17.5 frames/min) |
+| Shutdown | 14:26:17 | 14:27:18 | 1.0 min |
+| Results on the Mac | first record 14:17:48 | last record 14:29:00, last evidence 14:29:04 | **1.8 min after the job ended** |
+| **Total, Launch click → all results in the UI** | 13:48:17 | ~14:29 | **~41 min** |
+
+Results lag per record, from written on NERSC to on the Mac: **median 2.3 min, max 4.6 min** (before: 40 and 66 min). Records arrived during the run, ~2 min after the first frames finished on NERSC, and before the matching evidence.
+
+### Before and after
+
+| | Dec 1 (before fix) | Dec 2 (fast-sync) |
+|---|---|---|
+| Preflight + packing | 11.8 min (1 retry) | 1.3 min |
+| Upload | 20.6 min | **5.6 min** |
+| Launch → submitted | 33.2 min | **7.2 min** |
+| Queue | 9.8 min | 0.3 min |
+| Node startup + LLM setup | 15.7 min | 17.6 min |
+| Agents released after the last server was ready | 8 s | 1.6 min |
+| Agent work | 10.1 min | 11.4 min |
+| All results on the Mac after the job ended | 63.6 min | **1.8 min** |
+| Lag per record (median / max) | 40.2 / 66.5 min | **2.3 / 4.6 min** |
+| **Launch → all results in the UI** | **~2 h 14 min** | **~41 min** |
+| Agent answers / fallbacks | 179 / 21 | 189 / 11 |
+
+Where the time goes now:
+
+| Category | Time | Share |
+|---|---|---|
+| Data transfer, both directions | ~9 min (7.2 up + 1.8 down) | ~22% |
+| Queue + node startup + LLM setup + release | ~19.5 min | ~48% |
+| Agent work | 11.4 min | ~28% |
+| Shutdown | 1 min | ~2% |
+
+Findings:
+
+- **The transfer problem is solved for this data size.** The upload is ~4× faster, and the results sync went from an hour to under 2 minutes after the job ended.
+- **LLM startup is now the largest cost.** Weight loading from `$PSCRATCH` with 16 servers at once took up to 9.5 min for one server this time, so the slowest server set the start at 17.6 min after the job began. Node-local weights or a container image would be the next improvement, or long-lived LLM servers to remove it altogether.
+- Outcomes vary from run to run (189/11 here, 179/21 the day before). Same model, same failure types.
+- Uploading real experimental data (GB scale) still needs larger chunks or staged datasets (section 8). The per-request cost is now amortised, but not removed.
+
+## 12. Follow-ups
 
 - Switch the shared NERSC FORGE folder back to `main` (`git switch main`).
 - Score the answers against the known labels (accuracy).
 - Sweep agents per server with a larger dataset (≥ 10 frames per agent).
 - Faster weight loading (node-local copy or container).
-- Upload and sync fixes (section 8).
+- ~~Upload and sync fixes~~: done on `xchong/fast-sync` (section 11). Next: larger upload chunks or staged datasets for real data.
 - Inkling-2-Mini.
