@@ -440,6 +440,7 @@ Downloads: `hf download openai/gpt-oss-20b --local-dir $PSCRATCH/models/gpt-oss-
 
 - [`100agent-fleet-test-timing.md`](100agent-fleet-test-timing.md): simulated data, Dec 1 run and the fast-sync re-run on Dec 2.
 - [`exp1-giwaxs-100agent-run.md`](exp1-giwaxs-100agent-run.md): real data, including a first attempt that timed out and the LLM startup fix.
+- [`inkling-env-setup.md`](inkling-env-setup.md): Inkling-2-Mini environment install on scratch, one-GPU warm-up test, and the fleet config for it (Dec 3–4).
 
 | | Simulated data (demo200, 128 MB) | Real data (exp1_200, 891 MB) |
 |---|---|---|
