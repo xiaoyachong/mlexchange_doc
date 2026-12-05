@@ -526,3 +526,195 @@ docker inspect fleet-viewer-api --format '{{range .Config.Env}}{{println .}}{{en
 ### Not done yet
 
 The 200 answers haven't been scored against the known labels. The run page's Review tab, or `POST /api/fleet/runs/<run>/score`, is the route to try.
+
+## 13. After-run report: timing, attempts, tool calls, server load
+
+These are the scripts used for the real-data runs (gpt-oss-20b on Dec 2, Inkling-2-Mini on Dec 4). They extend §7–9:
+
+- LLM setup is split into stages;
+- each frame's attempts and outcome are counted;
+- tool-call success and server load are reported.
+
+Run the NERSC scripts after the job has left `squeue`. Run the Mac script after `phase` shows `finished`.
+
+### NERSC (login node)
+
+The login node's default `python3` is 3.6, so load a newer one first:
+
+```bash
+module load python
+R=$PSCRATCH/forge-runs/<run-id>; JOB=<job id>
+```
+
+**1. Timing per stage**
+
+```bash
+R=$R JOB=$JOB python3 - <<'PY'
+import os, re, glob, json, subprocess, datetime as dt
+R, JOB = os.environ["R"], os.environ["JOB"]
+T = lambda t: dt.datetime.fromtimestamp(t).strftime("%H:%M:%S") if t else "?"
+ts = lambda s: dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S").timestamp() if s and s[0].isdigit() else None
+sa = {}
+for line in subprocess.run(["sacct", "-j", JOB, "-n", "-P", "--format=JobID,Submit,Start,End"],
+                           stdout=subprocess.PIPE, universal_newlines=True).stdout.split():
+    p = line.split("|"); sa[p[0]] = [ts(x) for x in p[1:]]
+sub, start, end = sa[JOB]; step0 = sa.get(JOB + ".0", [None, None, None])[1]
+year = dt.date.today().year
+def stamps(pat):
+    out = []
+    for f in glob.glob(f"{R}/nodes/node-*/model-*.log"):
+        for l in open(f, errors="ignore"):
+            if pat in l:
+                m = re.search(r"(\d{2})-(\d{2}) (\d{2}):(\d{2}):(\d{2})", l)
+                if m: out.append(dt.datetime(year, *map(int, m.groups())).timestamp())
+                break
+    return sorted(out)
+imp, load, cap = stamps("Asynchronous scheduling"), stamps("Starting to load model"), stamps("Graph capturing finished")
+g = glob.glob(f"{R}/execution/generations/*/go.json"); go = os.path.getmtime(g[0]) if g else None
+fin, att, frames = [], 0, set()
+for f in glob.glob(f"{R}/records/agent/*.jsonl"):
+    for l in open(f):
+        try: r = json.loads(l)
+        except Exception: continue
+        att += 1; frames.add(r.get("image_id"))
+        if r.get("finished_at"): fin.append(r["finished_at"])
+fin.sort(); last = fin[-1] if fin else None
+M = lambda a, b: f"{(b-a)/60:.1f} min" if a and b else "?"
+def row(n, a, b): print(f"{n:48} {T(a):>9} {T(b):>9}  {M(a, b)}")
+print(f"{'Stage':48} {'Start':>9} {'End':>9}  Duration")
+row("Queue wait", sub, start)
+row("Frame rebuild (cluster prepare)", start, step0)
+row("srun -> vLLM imports done (last server)", step0, imp[-1] if imp else None)
+row("Engine start -> weights loading (last server)", imp[-1] if imp else None, load[-1] if load else None)
+row("Weights + compile -> graph captured (last)", load[-1] if load else None, cap[-1] if cap else None)
+row("Node startup + LLM setup total", start, cap[-1] if cap else None)
+row("Servers ready -> agents released (go.json)", cap[-1] if cap else None, go)
+row(f"Agent work ({len(frames)} frames, {att} records)", go, last)
+row("Shutdown", last, end)
+row("Slurm job total", start, end)
+PY
+```
+
+`Graph capturing finished` is timestamped and comes a few seconds before a server is ready. vLLM's `Application startup complete` line has no timestamp. If a model prints no graph-capture line, the stage shows `?`. In that case, use a live `grep -l "Application startup complete" … | wc -l` check instead.
+
+**2. Attempts and outcome per frame**
+
+```bash
+cat $R/records/agent/*.jsonl | python3 -c "
+import sys, json, collections as c
+recs = {}
+for l in sys.stdin:
+    try: r = json.loads(l)
+    except Exception: continue
+    recs.setdefault(r['image_id'], []).append(r)
+tries, final, by = c.Counter(), c.Counter(), c.Counter()
+for k, rs in recs.items():
+    agent = [r for r in rs if r.get('provenance') != 'fallback_direct']
+    n = max((r.get('attempt', 1) for r in agent), default=0); tries[n] += 1
+    ok = [r for r in agent if not r.get('error_kind')]
+    if ok: out = 'agent answer'
+    elif any(r.get('provenance') == 'fallback_direct' for r in rs): out = 'baseline fallback'
+    else: out = 'failed (' + (agent[-1].get('error_kind') or '?') + ')'
+    final[out] += 1; by[(n, out)] += 1
+print('frames:', len(recs), '| agent attempts:', sum(len([r for r in rs if r.get('provenance') != 'fallback_direct']) for rs in recs.values()))
+print('frames by number of agent attempts:', dict(sorted(tries.items())))
+print('final outcome:', dict(final))
+for (n, o), v in sorted(by.items()): print(f'  {n} attempt(s)  {o:28} {v}')
+"
+```
+
+- **agent answer:** the agent's answer passed the checks.
+- **baseline fallback:** after failed attempts, FORGE used the numerical baseline instead (`provenance: fallback_direct`).
+- **failed (…):** no result, with the last error kind.
+
+**3. Tool calls and LLM time per call**
+
+```bash
+cat $R/records/agent/*.jsonl | python3 -c "
+import sys, json, statistics as st, collections as c
+ok, bad, ms = c.Counter(), c.Counter(), []
+for l in sys.stdin:
+    r = json.loads(l)
+    for t in r.get('tool_calls') or []: (ok if t.get('ok') else bad)[t['name']] += 1
+    ms += [x[3] for x in (r.get('call_trace') or []) if len(x) > 3 and x[3]]
+tot = sum(ok.values()) + sum(bad.values())
+print(f'tool calls {tot}: ok {sum(ok.values())} ({100*sum(ok.values())/max(tot,1):.0f}%)')
+for n in sorted(set(ok) | set(bad), key=lambda n: -(ok[n] + bad[n])): print(f'  {n:32} ok {ok[n]:>4}  fail {bad[n]:>4}')
+print(f'LLM calls {len(ms)}: median {st.median(ms)/1000:.1f}s, p90 {sorted(ms)[int(.9*len(ms))]/1000:.1f}s')
+"
+```
+
+A "failed" `giwaxs_submit_record` is an answer the checks rejected, not a crash. Tool-call formatting errors (`ValueError`) never reach `tool_calls`; count them with `grep -c "unexpected tokens remaining in message header" $R/records/agent/*.jsonl`.
+
+Answer quality while the run is going (live, any time after `go.json`):
+
+```bash
+cat $R/records/agent/*.jsonl | python3 -c "
+import sys, json, statistics as st, collections as c
+rs = [json.loads(l) for l in sys.stdin]
+print('seconds per frame: median', round(st.median(r.get('seconds', 0) for r in rs)), 'max', round(max(r.get('seconds', 0) for r in rs)))
+print('tool calls per frame: median', st.median(r.get('n_tool_calls', 0) for r in rs), '| model calls median', st.median(r.get('n_model_calls', 0) for r in rs))
+print('stop_reason:', dict(c.Counter(r.get('stop_reason') for r in rs)))
+print('preflight used:', sum(bool(r.get('preflight')) for r in rs), '| forced submit:', sum(bool(r.get('forced_submit')) for r in rs))
+print('verification:', dict(c.Counter((r.get('verification') or {}).get('verdict', (r.get('verification') or {}).get('status')) for r in rs)))
+print('tools used:', dict(c.Counter(t['name'] for r in rs for t in (r.get('tool_calls') or [])).most_common(8)))
+"
+```
+
+**4. Server load (too few or too many agents per server?)**
+
+```bash
+R=$R python3 - <<'PY'
+import glob, os, re, statistics as st
+R = os.environ["R"]; pat = re.compile(r"Running: (\d+) reqs, Waiting: (\d+) reqs, GPU KV cache usage: ([\d.]+)%")
+run, wait, kv, pre = [], [], [], 0
+for f in glob.glob(f"{R}/nodes/node-*/model-*.log"):
+    txt = open(f, errors="ignore").read(); pre += txt.lower().count("preempt")
+    for a, b, k in pat.findall(txt):
+        if int(a) > 0: run.append(int(a)); wait.append(int(b)); kv.append(float(k))
+print(f"running median {st.median(run):.0f} max {max(run)} | waiting>0 in {sum(w>0 for w in wait)} of {len(wait)} | KV max {max(kv):.1f}% | preemptions {pre}")
+PY
+```
+
+| Signal | Too few agents | About right | Too many |
+|---|---|---|---|
+| `Running` | well below agents per server | close to it | at `max_num_seqs` |
+| `Waiting` > 0 | never | rarely | often |
+| KV cache | a few % | below ~80% | near 100%, preemptions |
+
+### Mac (after `phase` shows `finished`)
+
+```bash
+RUN=~/forge-runs/<run-id>
+python3 -c "import json;print(json.load(open('$RUN/execution/remote.json'))['phase'])"
+RUN=$RUN python3 - <<'PY'
+import os, glob, json, datetime as dt
+R = os.environ["RUN"]; T = lambda t: dt.datetime.fromtimestamp(t).strftime("%H:%M:%S") if t else "?"
+M = lambda a, b: f"{(b-a)/60:.1f} min" if a and b else "?"
+launch = dt.datetime.strptime(os.path.basename(R)[:15], "%Y%m%d-%H%M%S").replace(tzinfo=dt.timezone.utc).timestamp()
+pack = os.path.getmtime(f"{R}/transfer/bundle.json")
+up = glob.glob(f"{R}/transfer/uploads/*.json"); upd = os.path.getmtime(up[0]) if up else None
+st = json.load(open(up[0])) if up else {}
+subf = glob.glob(f"{R}/execution/submissions/*.json"); sub = os.path.getmtime(subf[0]) if subf else None
+size = sum(os.path.getsize(c) for c in glob.glob(f"{R}/transfer/chunks/*"))
+print("== Data transfer (Mac -> NERSC)")
+print(f"Preflight + packing        {T(launch)} {T(pack)}  {M(launch, pack)}")
+print(f"Upload {st.get('chunks_done', '?')} chunks ({size/1e6:.1f} MB)  {T(pack)} {T(upd)}  {M(pack, upd)}")
+print(f"Job submitted              {T(sub)}  {M(launch, sub)} after launch")
+print("== Results transfer (NERSC -> Mac)")
+recs = sorted(glob.glob(f"{R}/records/agent/*.jsonl"), key=os.path.getmtime)
+ev = [f for f in glob.glob(f"{R}/evidence/**/*", recursive=True) if os.path.isfile(f)]
+lags = []
+for f in recs:
+    for l in open(f):
+        try: r = json.loads(l)
+        except Exception: continue
+        if r.get("finished_at"): lags.append(os.path.getmtime(f) - r["finished_at"])
+if recs:
+    print("First record on the Mac    ", T(os.path.getmtime(recs[0])))
+    print("Last record / evidence     ", T(os.path.getmtime(recs[-1])), "/", T(max(map(os.path.getmtime, ev)) if ev else None))
+    lags.sort(); print(f"Lag per record median / max  {lags[len(lags)//2]/60:.1f} / {lags[-1]/60:.1f} min")
+PY
+```
+
+"Launch → all results in the UI" runs from the Mac's launch time to the last record / evidence time.
