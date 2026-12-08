@@ -11,7 +11,7 @@ Both runs analysed the same 200 real GIWAXS frames with the same task and settin
 - LLM load;
 - the results transfer.
 
-How the Inkling environment was built and tested: [`inkling-env-setup.md`](inkling-env-setup.md). The gpt-oss run in detail: [`exp1-giwaxs-100agent-run.md`](exp1-giwaxs-100agent-run.md). Commands: [`fleet-run-monitoring.md`](fleet-run-monitoring.md) §13.
+How the Inkling environment was built and tested: [`04-inkling-env-setup.md`](04-inkling-env-setup.md). The gpt-oss run in detail: [`03-exp1-giwaxs-100agent-run.md`](03-exp1-giwaxs-100agent-run.md). Commands: [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) §13.
 
 Secrets are left out: no keys, tokens or IP addresses.
 

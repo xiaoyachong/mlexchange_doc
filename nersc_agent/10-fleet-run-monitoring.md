@@ -13,7 +13,7 @@ These are the commands to follow a FORGE fleet run from launch to results. They 
 - the results sync (NERSC to Mac);
 - troubleshooting.
 
-They were collected during the 16-GPU test (`20261130-212059-demo200-agent16-test2`) and prepared for the 100-agent test. See [16gpu-fleet-test-timing.md](16gpu-fleet-test-timing.md) for that run's numbers and [README.md](README.md) for setup.
+They were collected during the 16-GPU test (`20261130-212059-demo200-agent16-test2`) and prepared for the 100-agent test. See [01-16gpu-fleet-test-timing.md](01-16gpu-fleet-test-timing.md) for that run's numbers and [README.md](README.md) for setup.
 
 Conventions:
 

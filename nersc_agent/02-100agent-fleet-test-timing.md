@@ -7,7 +7,7 @@ This page records the 100-agent run of the FORGE agent fleet on Perlmutter on De
 - how many agents one LLM server can take;
 - the commands used to get the timing information.
 
-It is compared with the 16-agent run in [16gpu-fleet-test-timing.md](16gpu-fleet-test-timing.md). The full set of monitoring commands is in [fleet-run-monitoring.md](fleet-run-monitoring.md).
+It is compared with the 16-agent run in [01-16gpu-fleet-test-timing.md](01-16gpu-fleet-test-timing.md). The full set of monitoring commands is in [10-fleet-run-monitoring.md](10-fleet-run-monitoring.md).
 
 All times are Pacific.
 

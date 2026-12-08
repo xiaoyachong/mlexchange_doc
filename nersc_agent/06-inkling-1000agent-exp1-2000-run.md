@@ -6,9 +6,9 @@ This is the first 1,000-agent fleet run: 20 Perlmutter nodes, 80 Inkling-2-Mini 
 
 Related docs:
 
-- [`inkling-env-setup.md`](inkling-env-setup.md): Inkling environment and warm-up.
-- [`inkling-vs-gptoss-exp1-100agent.md`](inkling-vs-gptoss-exp1-100agent.md): the 100-agent runs.
-- [`fleet-run-monitoring.md`](fleet-run-monitoring.md) §13: the timing and outcome scripts.
+- [`04-inkling-env-setup.md`](04-inkling-env-setup.md): Inkling environment and warm-up.
+- [`05-inkling-vs-gptoss-exp1-100agent.md`](05-inkling-vs-gptoss-exp1-100agent.md): the 100-agent runs.
+- [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) §13: the timing and outcome scripts.
 
 Secrets are left out: no keys, tokens or IP addresses.
 

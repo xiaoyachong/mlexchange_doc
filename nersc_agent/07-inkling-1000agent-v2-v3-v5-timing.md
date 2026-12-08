@@ -2,12 +2,12 @@
 
 Author: Xiaoya Chong · Date: 2026-12-06 (Pacific)
 
-Three runs of the same job: 1,000 agents, 20 Perlmutter nodes, 80 Inkling-2-Mini servers, 2,000 real GIWAXS frames. Only the retry and timeout code changes between them. v2 is the first full run ([`inkling-1000agent-exp1-2000-run.md`](inkling-1000agent-exp1-2000-run.md)). v3 and v5 test the retry changes on branch `xchong/retry-tail`.
+Three runs of the same job: 1,000 agents, 20 Perlmutter nodes, 80 Inkling-2-Mini servers, 2,000 real GIWAXS frames. Only the retry and timeout code changes between them. v2 is the first full run ([`06-inkling-1000agent-exp1-2000-run.md`](06-inkling-1000agent-exp1-2000-run.md)). v3 and v5 test the retry changes on branch `xchong/retry-tail`.
 
 Related docs:
 
-- [`inkling-1000agent-exp1-2000-run.md`](inkling-1000agent-exp1-2000-run.md): v2 in detail (setup, memory, CPU, LLM load).
-- [`fleet-run-monitoring.md`](fleet-run-monitoring.md) §13: the timing and outcome scripts.
+- [`06-inkling-1000agent-exp1-2000-run.md`](06-inkling-1000agent-exp1-2000-run.md): v2 in detail (setup, memory, CPU, LLM load).
+- [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) §13: the timing and outcome scripts.
 
 Secrets are left out: no keys, tokens or IP addresses.
 
@@ -244,4 +244,4 @@ To keep every frame's attempts, as v2 did, switch the cutoff off with `FORGE_FLE
 | Results on the Mac | File times of `records/agent/*` and `evidence/*/*` on the Mac |
 | Answered, verdict | `summary.json`, `coverage.json` |
 
-The scripts are in [`fleet-run-monitoring.md`](fleet-run-monitoring.md) §13. On a NERSC login node without `module load python`, use Python-3.6-compatible scripts: no `capture_output`, no `fromisoformat`.
+The scripts are in [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) §13. On a NERSC login node without `module load python`, use Python-3.6-compatible scripts: no `capture_output`, no `fromisoformat`.

@@ -6,8 +6,8 @@ Five runs of the same job: 1,000 agents, 20 Perlmutter nodes, 80 Inkling-2-Mini 
 
 Related docs:
 
-- [`inkling-1000agent-exp1-2000-run.md`](inkling-1000agent-exp1-2000-run.md): the first attempt and v2 in detail.
-- [`inkling-1000agent-v2-v3-v5-timing.md`](inkling-1000agent-v2-v3-v5-timing.md): timing of v2, v3 and v5, and how v5 decides retries.
+- [`06-inkling-1000agent-exp1-2000-run.md`](06-inkling-1000agent-exp1-2000-run.md): the first attempt and v2 in detail.
+- [`07-inkling-1000agent-v2-v3-v5-timing.md`](07-inkling-1000agent-v2-v3-v5-timing.md): timing of v2, v3 and v5, and how v5 decides retries.
 
 Secrets are left out: no keys, tokens or IP addresses.
 

@@ -6,8 +6,8 @@ The same job as the Inkling 1,000-agent runs (1,000 agents, 20 Perlmutter nodes,
 
 Related docs:
 
-- [`inkling-1000agent-v2-v3-v5-timing.md`](inkling-1000agent-v2-v3-v5-timing.md): the Inkling runs, and how the retry logic works.
-- [`inkling-1000agent-runs-and-branches.md`](inkling-1000agent-runs-and-branches.md): each run's branch and commit.
+- [`07-inkling-1000agent-v2-v3-v5-timing.md`](07-inkling-1000agent-v2-v3-v5-timing.md): the Inkling runs, and how the retry logic works.
+- [`08-inkling-1000agent-runs-and-branches.md`](08-inkling-1000agent-runs-and-branches.md): each run's branch and commit.
 - Tanny's `docs/hpc/inkling-and-muse.md` (on `tachavez/my-feature`): serving Muse, profiles and her first pilots.
 
 Secrets are left out: no keys, tokens or IP addresses.

@@ -194,7 +194,7 @@ print(len(w), "agents still working"); [print(*x) for x in sorted(w, key=lambda 
 PY
 ```
 
-Tool-call success, attempts and outcomes per frame, and the timing tables: see [`fleet-run-monitoring.md`](fleet-run-monitoring.md) §13, which has the full after-run scripts (timing per stage, attempts per frame, tool calls, server load).
+Tool-call success, attempts and outcomes per frame, and the timing tables: see [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) §13, which has the full after-run scripts (timing per stage, attempts per frame, tool calls, server load).
 
 ---
 

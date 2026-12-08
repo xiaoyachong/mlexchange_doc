@@ -6,6 +6,24 @@ This is a record of getting Tanny's FORGE agent fleet running from my Mac agains
 
 Secrets are deliberately left out of this file: the SFAPI client ID and private key, the Hugging Face token, my IP address and the real admin key are shown as placeholders.
 
+## Docs in this folder
+
+This README is the setup log and runbook. The other docs are numbered in the order the work happened; the last two are references.
+
+| # | Doc | What it covers |
+|---|---|---|
+| 01 | [`01-16gpu-fleet-test-timing.md`](01-16gpu-fleet-test-timing.md) | First fleet test on 16 GPUs (4 nodes): timing and memory |
+| 02 | [`02-100agent-fleet-test-timing.md`](02-100agent-fleet-test-timing.md) | 100 agents on 16 GPUs: timing, monitoring, analysis |
+| 03 | [`03-exp1-giwaxs-100agent-run.md`](03-exp1-giwaxs-100agent-run.md) | 100 agents on real GIWAXS data (`exp1_200`), gpt-oss-20b |
+| 04 | [`04-inkling-env-setup.md`](04-inkling-env-setup.md) | Inkling-2-Mini: environment install, warm-up, fleet setup |
+| 05 | [`05-inkling-vs-gptoss-exp1-100agent.md`](05-inkling-vs-gptoss-exp1-100agent.md) | Inkling-2-Mini vs gpt-oss-20b, 100 agents on `exp1_200` |
+| 06 | [`06-inkling-1000agent-exp1-2000-run.md`](06-inkling-1000agent-exp1-2000-run.md) | First 1,000-agent runs on `exp1_2000` (first attempt and v2) |
+| 07 | [`07-inkling-1000agent-v2-v3-v5-timing.md`](07-inkling-1000agent-v2-v3-v5-timing.md) | Retry changes: timing of v2, v3 and v5, and how v5 decides retries |
+| 08 | [`08-inkling-1000agent-runs-and-branches.md`](08-inkling-1000agent-runs-and-branches.md) | Each 1,000-agent run and its branch and commit |
+| 09 | [`09-muse-1000agent-exp1-2000-run.md`](09-muse-1000agent-exp1-2000-run.md) | 1,000 agents with Muse Glimmer 30B, compared with Inkling |
+| 10 | [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) | Reference: monitoring and timing commands |
+| 11 | [`11-external-llm-server.md`](11-external-llm-server.md) | Reference: design proposal for a long-lived LLM server |
+
 ---
 
 ## 1. Context
@@ -438,11 +456,11 @@ Downloads: `hf download openai/gpt-oss-20b --local-dir $PSCRATCH/models/gpt-oss-
 
 100 agents on 4 nodes × 4 A100 (16 vLLM servers with gpt-oss-20b, 25 agents per node), 200 frames each. Details:
 
-- [`100agent-fleet-test-timing.md`](100agent-fleet-test-timing.md): simulated data, Dec 1 run and the fast-sync re-run on Dec 2.
-- [`exp1-giwaxs-100agent-run.md`](exp1-giwaxs-100agent-run.md): real data, including a first attempt that timed out and the LLM startup fix.
-- [`inkling-env-setup.md`](inkling-env-setup.md): Inkling-2-Mini environment install on scratch, one-GPU warm-up test, and the fleet config for it (Dec 3–4).
-- [`inkling-vs-gptoss-exp1-100agent.md`](inkling-vs-gptoss-exp1-100agent.md): Inkling-2-Mini vs gpt-oss-20b on the same real data: timing, retries, memory/CPU, LLM load, results transfer (Dec 4).
-- [`inkling-1000agent-exp1-2000-run.md`](inkling-1000agent-exp1-2000-run.md): 1,000 agents on 2,000 real frames with Inkling-2-Mini (20 nodes): faster upload, the monitoring-size failure and its fix, full timeline, retries, memory/CPU and LLM load (Dec 4).
+- [`02-100agent-fleet-test-timing.md`](02-100agent-fleet-test-timing.md): simulated data, Dec 1 run and the fast-sync re-run on Dec 2.
+- [`03-exp1-giwaxs-100agent-run.md`](03-exp1-giwaxs-100agent-run.md): real data, including a first attempt that timed out and the LLM startup fix.
+- [`04-inkling-env-setup.md`](04-inkling-env-setup.md): Inkling-2-Mini environment install on scratch, one-GPU warm-up test, and the fleet config for it (Dec 3–4).
+- [`05-inkling-vs-gptoss-exp1-100agent.md`](05-inkling-vs-gptoss-exp1-100agent.md): Inkling-2-Mini vs gpt-oss-20b on the same real data: timing, retries, memory/CPU, LLM load, results transfer (Dec 4).
+- [`06-inkling-1000agent-exp1-2000-run.md`](06-inkling-1000agent-exp1-2000-run.md): 1,000 agents on 2,000 real frames with Inkling-2-Mini (20 nodes): faster upload, the monitoring-size failure and its fix, full timeline, retries, memory/CPU and LLM load (Dec 4).
 
 | | Simulated data (demo200, 128 MB) | Real data (exp1_200, 891 MB) |
 |---|---|---|
@@ -527,7 +545,7 @@ Shared README §13 (polling) was hit in run 1 (I-20); run 2 and run 3 synced to 
 - [ ] Agree the one-line tool-name fix (I-24) with Tanny; rerun `demo3` and expect 5/5 agent answers
 - [ ] 2-agent run (profile max), then plan scale-up (shared vLLM replicas, `nodes × workers_per_node`)
 - [ ] Startup time: envs to `/global/common/software` or vLLM container (I-19); matters for 1,000 agents
-- [ ] Long-lived shared LLM servers + FORGE "external model" mode — design and code-change steps in [`external-llm-server.md`](external-llm-server.md) (proposal, not applied)
+- [ ] Long-lived shared LLM servers + FORGE "external model" mode — design and code-change steps in [`11-external-llm-server.md`](11-external-llm-server.md) (proposal, not applied)
 - [ ] Model choice for the demo: gpt-oss-20b now; Llama 3.1 8B once Meta approves; Muse Glimmer 30B (needs vLLM ≈0.28 and 2 GPUs) with Wahid; Muse Spark Open is not runnable on A100s
 - [ ] NERSC policy on hosting LLMs with vLLM, and on Qwen (Tanny's question) — ask NERSC consult
 - [ ] Communication layer: custom vs Academy (`forge_academy_multiagents`)
@@ -547,7 +565,7 @@ Shared README §13 (polling) was hit in run 1 (I-20); run 2 and run 3 synced to 
 
 All three tie the LLM's lifetime to its own Slurm job: it starts when the job starts and stops at the time limit / `scancel`. "Long-lived" = a model-only job with a long time limit that agent jobs connect to.
 
-Design and FORGE code-change steps: [`external-llm-server.md`](external-llm-server.md).
+Design and FORGE code-change steps: [`11-external-llm-server.md`](11-external-llm-server.md).
 
 ---
 

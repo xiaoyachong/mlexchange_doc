@@ -4,7 +4,7 @@ This test ran the FORGE agent fleet across 16 GPUs on Perlmutter, as Tanny reque
 It measures each phase end to end: data transfer, queue, LLM setup, agent work and results transfer.
 It also measures GPU memory and capacity, to plan how many agents each GPU can serve.
 
-All times are Pacific, Nov 30 2026. Related: [README.md](README.md) (setup and issues) and [external-llm-server.md](external-llm-server.md) (long-lived LLM servers).
+All times are Pacific, Nov 30 2026. Related: [README.md](README.md) (setup and issues) and [11-external-llm-server.md](11-external-llm-server.md) (long-lived LLM servers).
 
 ## 1. Run configuration
 
