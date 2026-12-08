@@ -1,5 +1,7 @@
 # FORGE fleet run: monitoring commands
 
+> **For current runs, use [§14, the quick command sheet](#14-quick-command-sheet-v5-code-and-muse-dec-2026)** (v5 code and Muse, Dec 2026). Sections 1–13 were written for the 16-GPU and 100-agent tests; where they differ from §14, §14 is current.
+
 These are the commands to follow a FORGE fleet run from launch to results. They cover:
 
 - pre-launch checks;

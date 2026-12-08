@@ -1,6 +1,6 @@
 # FORGE agent fleet on NERSC — setup log and runbook
 
-Author: Xiaoya Chong · Started: 2026-11-29 · Status (updated 2026-11-29, evening): **pipeline works end to end; agent tool calling confirmed with gpt-oss-20b** (run `demo3`). Granite 3.1 does not call tools (root cause identified, §7.3).
+Author: Xiaoya Chong · Started: 2026-11-29 · Status (updated 2026-12-08): **1,000 agents on 20 Perlmutter nodes work end to end, with Inkling-2-Mini (v5: 64.6-min job, docs 06–08) and Muse Glimmer 30B (80.6-min job, doc 09).** Open items: [`12-open-issues.md`](12-open-issues.md). The setup log below starts from the first runs (Nov 29: gpt-oss-20b calls tools, Granite 3.1 does not, §7.3).
 
 This is a record of getting Tanny's FORGE agent fleet running from my Mac against Perlmutter: what I ran on each machine, what came back, every error we hit and how it was fixed. It complements the shared guide at `/global/cfs/cdirs/als/synaps/agentic/README.md` (referred to below as "the shared README", with its section numbers).
 
@@ -23,6 +23,12 @@ This README is the setup log and runbook. The other docs are numbered in the ord
 | 09 | [`09-muse-1000agent-exp1-2000-run.md`](09-muse-1000agent-exp1-2000-run.md) | 1,000 agents with Muse Glimmer 30B, compared with Inkling |
 | 10 | [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) | Reference: monitoring and timing commands (§14: quick command sheet for current runs) |
 | 11 | [`11-external-llm-server.md`](11-external-llm-server.md) | Reference: design proposal for a long-lived LLM server |
+| 12 | [`12-open-issues.md`](12-open-issues.md) | Open issues and next steps, from all the runs |
+
+Also in this folder:
+
+- [`config/fleet_hpc.json`](config/fleet_hpc.json): a copy of the gateway configuration (`~/forge-runs/_config/fleet_hpc.json`) as of 2026-12-08, with every profile used in these runs (`prod-inkling-20node-1000`, `prod-muse-20node-1000`, …). It holds no secrets: only the *path* to the SFAPI key inside the container. Copy it back to `~/forge-runs/_config/` to restore the profiles; the gateway reads it on every request.
+- [`images/`](images/): figures used in the docs, each with an editable `.svg` where there is one.
 
 ---
 

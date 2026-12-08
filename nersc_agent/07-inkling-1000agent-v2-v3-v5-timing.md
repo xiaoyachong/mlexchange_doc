@@ -160,6 +160,10 @@ The same few frames are hard in every run (incident angles of 0.18–0.2°: Y6, 
 
 ## 6. How v5 decides whether a frame gets a 2nd or 3rd attempt
 
+![Retry logic of v2 (retries in launcher passes, each pass waits for the whole previous one, no hard cut) and v5 (retries inside each worker after its untried frames, hard cut at budget + 60 s, tail cutoff at 99.5% closes frames as low diligence or gave up).](images/retry-logic-v2-vs-v5.png)
+
+*Figure: retry logic of v2 and v5. Editable source: `images/retry-logic-v2-vs-v5.svg`.*
+
 **A frame gets another attempt only if this one failed, it still has attempts left, and the run isn't nearly done.** The same check runs after every attempt (`_retry_decision` in `src/forge/fanout/worker.py`):
 
 ```

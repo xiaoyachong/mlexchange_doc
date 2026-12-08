@@ -25,6 +25,14 @@ Secrets are left out: no keys, tokens or IP addresses.
 | Upload settings | `upload_chunk_mb` 8, `upload_concurrency` 8 |
 | Runs | 1st: job 62655111, run `20261205-033019-exp1-2000-1000agent-20node` (**failed**). v2: job 62665587, run `20261205-051300-exp1-2000-1000agent-20node-v2` (**completed**) |
 
+![Mac to NERSC data flow for a 1,000-agent run: gateway in Docker on the Mac, SFAPI, the run folder on $PSCRATCH, one Slurm job on 20 nodes with 80 Inkling vLLM servers and 1,000 agents (numbers from v5).](images/1k-transfer-overview.png)
+
+*Figure: data flow for a 1,000-agent run (numbers from v5, doc 07). Editable source: `images/1k-transfer-overview.svg`.*
+
+![Layout of one 1,000-agent job: 20 nodes, each with 50 agent processes on its CPUs and 4 GPUs running one vLLM server each; agent n calls server n mod 80, so each server serves 12–13 agents, mostly from another node.](images/1k-node-layout.png)
+
+*Figure: where the agents and LLM servers run. Agent n calls server n mod 80 of the job's server list, so a node's agents mostly use GPUs on other nodes. Editable source: `images/1k-node-layout.svg`.*
+
 ### Code changes needed for this run (all on `xchong/fast-upload`)
 
 | Change | Why |
@@ -173,15 +181,12 @@ Node telemetry during the first minutes of the failed run (same profile) agreed:
 
 ## 6. Follow-ups
 
-- [ ] **Shorten the tail:**
-  - enforce the per-attempt time limit;
-  - retry a failed frame immediately instead of after the pass;
-  - once ~99.9% of frames are done, give the rest one short attempt or the baseline.
+*Updated 2026-12-08:*
 
-  That would have saved ~30–40 min of 80-GPU time here.
-- [ ] **Results-sync lag** (~20 min median at 1,000 agents): raise `SYNC_WORKERS` (8 → 16), or bundle each round's records into one file. ~4,000 small files per run, one SFAPI request each, is what sets the lag.
-- [ ] **Shutdown** took 9.1 min (vs ~1 min at 100 agents): find out why.
-- [ ] **UI timeouts at this scale:** the Table view's results request (10 s) times out; give it 60 s like the frame panel.
-- [ ] **Denser layout test** (~16–20 agents per server), to see how few nodes 1,000 agents need.
+- [x] **Shorten the tail:** done on `xchong/retry-tail` (hard per-attempt deadline, retries inside each worker, tail cutoff at 99.5%). v5's agent work took 45.7 min instead of 74.7, and the job 64.6 min instead of 99.7 ([`07-inkling-1000agent-v2-v3-v5-timing.md`](07-inkling-1000agent-v2-v3-v5-timing.md)).
+- [x] **Results-sync lag:** in v4, v5 and the Muse run the last result reached the Mac 0.3–1 min after the job ended (results sync while the run is going, and the shorter tail leaves little behind). The per-record lag wasn't measured again; `SYNC_WORKERS` was not changed.
+- [x] **Shutdown:** 3.5 min in v4 and v5, 2.6 min in the Muse run (v2: 9.1 min). The 9.1 min came with v2's long tail; the cause wasn't investigated further.
+- [x] **UI timeouts at this scale:** results and the frame tool trail now allow 60 s (`00ef79f`, `840b1cf`). The run page itself can still time out at 10 s.
+- [ ] **Denser layout test** (~16–20 agents per server), to see how few nodes 1,000 agents need. The Muse run (50 agents per server, at most 8 requests at once, KV cache below 5%) suggests there's plenty of room ([`09-muse-1000agent-exp1-2000-run.md`](09-muse-1000agent-exp1-2000-run.md)).
 - [ ] **Data upload:** a NERSC-side dataset (the TIFFs are already on CFS) would remove the 29-min upload and the 8-min frame rebuild.
 - [ ] **Tanny:** review the raised pilot cap (100 → 1000), and agree on an approved production profile for runs this large.
