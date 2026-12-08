@@ -21,7 +21,7 @@ This README is the setup log and runbook. The other docs are numbered in the ord
 | 07 | [`07-inkling-1000agent-v2-v3-v5-timing.md`](07-inkling-1000agent-v2-v3-v5-timing.md) | Retry changes: timing of v2, v3 and v5, and how v5 decides retries |
 | 08 | [`08-inkling-1000agent-runs-and-branches.md`](08-inkling-1000agent-runs-and-branches.md) | Each 1,000-agent run and its branch and commit |
 | 09 | [`09-muse-1000agent-exp1-2000-run.md`](09-muse-1000agent-exp1-2000-run.md) | 1,000 agents with Muse Glimmer 30B, compared with Inkling |
-| 10 | [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) | Reference: monitoring and timing commands |
+| 10 | [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) | Reference: monitoring and timing commands (§14: quick command sheet for current runs) |
 | 11 | [`11-external-llm-server.md`](11-external-llm-server.md) | Reference: design proposal for a long-lived LLM server |
 
 ---

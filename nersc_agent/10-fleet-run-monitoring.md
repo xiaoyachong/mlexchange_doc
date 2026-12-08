@@ -718,3 +718,310 @@ PY
 ```
 
 "Launch → all results in the UI" runs from the Mac's launch time to the last record / evidence time.
+
+
+---
+
+## 14. Quick command sheet (v5 code and Muse, Dec 2026)
+
+The commands used for the 1,000-agent Inkling runs (v4, v5) and the Muse run ([`09-muse-1000agent-exp1-2000-run.md`](09-muse-1000agent-exp1-2000-run.md)), in the order you use them. They replace the older versions above where they differ. The NERSC scripts run with the system Python 3.6 (no `module load` needed).
+
+Set these once per terminal:
+
+```bash
+RUN=<run folder name>         # e.g. 20261207-213925-exp1-2000-1000agent-20node-muse
+JOB=<slurm job id>            # NERSC only; from the upload loop (14.5) or squeue
+```
+
+### 14.1 Renew the SFAPI key (Mac; a Red key lasts 2 days)
+
+Create a new client at iris.nersc.gov (Profile → Superfacility API Clients, Red, same IP). Download the client ID and private key into `~/Downloads`, then:
+
+```bash
+{ tr -d '\r\n' < ~/Downloads/clientid.txt; echo; cat ~/Downloads/priv_key.pem; } > ~/nersc-keys/sfapi.pem \
+  && chmod 600 ~/nersc-keys/sfapi.pem && docker restart fleet-viewer-api && echo "key replaced"
+rm ~/Downloads/priv_key.pem ~/Downloads/priv_key.jwk ~/Downloads/pub_key.pem ~/Downloads/pub_key.jwk ~/Downloads/clientid.txt
+```
+
+### 14.2 Test the key and the gateway (Mac)
+
+```bash
+docker exec fleet-viewer-api python -c "
+from sfapi_client import Client
+c = Client(key='/nersc/sfapi.pem')
+print('user:', c.user().name)
+"                                                             # → user: <your NERSC user>
+until curl -s http://127.0.0.1:8002/healthz; do sleep 10; echo "still starting..."; done; echo
+# → {"ok":true, ... "admin_key_set":true}
+```
+
+A 401, `invalid_client` or `credential_expired` means the key expired (14.1). An empty `healthz` right after a restart means the gateway is still starting (amd64 emulation takes 1–2 min).
+
+To test the admin key (expect 401 with a wrong key, 404 with the right one):
+
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE -H "X-API-Key: wrong-key" http://127.0.0.1:8002/api/fleet/runs/no-such-run-keytest
+curl -s -o /dev/null -w "%{http_code}\n" -X DELETE -H "X-API-Key: <your-admin-key>" http://127.0.0.1:8002/api/fleet/runs/no-such-run-keytest
+```
+
+### 14.3 Rebuild the gateway image and restart it (Mac)
+
+Needed when code that runs in the gateway changes (for example `execution/slurm.py`, which writes the batch script, or `execution/remote.py`). Code that runs on NERSC (`worker.py`, `node.py`, `cluster.py`, `attempts.py`) only needs `git pull` in the NERSC shared folder.
+
+```bash
+cd ~/Documents/3agentic_scattering/forge_nersc
+git switch <branch> && git pull
+chmod -R a+rX src als_knowledge_agent packages pyproject.toml README.md
+docker build --platform linux/amd64 -f deploy/fleet-worker/Dockerfile -t forge-fleet-worker:nersc .
+
+docker rm -f fleet-viewer-api
+docker run -d --name fleet-viewer-api --platform linux/amd64 -p 127.0.0.1:8002:8002 \
+  -e FORGE_FLEET_RUNS_DIR=/work \
+  -e FORGE_NERSC_CONFIG=/work/_config/fleet_hpc.json \
+  -e FORGE_FLEET_VIEWER_READ_ONLY=0 \
+  -e ADMIN_API_KEY=<your-admin-key> \
+  -v "$HOME/forge-runs:/work" \
+  -v "$HOME/nersc-keys:/nersc:ro" \
+  --user $(id -u):$(id -g) \
+  --entrypoint uvicorn forge-fleet-worker:nersc \
+  forge.api.fleet_viewer_app:app --host 0.0.0.0 --port 8002
+until curl -s http://127.0.0.1:8002/healthz; do sleep 10; echo "still starting..."; done; echo
+```
+
+Keep the Mac awake during a run: `caffeinate -dimsu` in a spare terminal (plugged in, lid open).
+
+### 14.4 Code on NERSC (NERSC)
+
+```bash
+cd /global/cfs/cdirs/als/synaps/agentic/forge
+git fetch -q origin && git switch <branch> && git pull
+git log --oneline -1                                   # the commit you expect
+chgrp -R synaps . 2>/dev/null; chmod -R g+rwX . 2>/dev/null
+```
+
+### 14.5 Launch, or Continue a stopped run (UI)
+
+- **Launch:** Data → dataset → new analysis → LLM, Resources, agents, diligence, name. Keep the name short (about 40 characters): the run folder name is cut off after that.
+- **Continue** (stopped, failed or incomplete runs): open the run → **Run internals** → **Continue**. If every chunk was already uploaded, **nothing is uploaded again**: the job is submitted within 1–2 minutes. Don't edit the run's profile before Continue (the gateway refuses with `profile_changed`).
+
+### 14.6 Upload progress (Mac, every 30 s)
+
+```bash
+cd ~/forge-runs/$RUN
+while true; do
+  python3 - <<'EOF'
+import json, os, glob, time
+r = json.load(open("execution/remote.json"))
+n = len([f for f in os.listdir("transfer/chunks") if not f.startswith("tmp")]) if os.path.isdir("transfer/chunks") else 0
+up = glob.glob("transfer/uploads/*.json"); s = json.load(open(up[0])) if up else {}
+print(time.strftime("%H:%M:%S"), "phase:", r.get("phase"), "| job:", r.get("job_id"),
+      "| chunks built:", n, "| upload:", s.get("chunks_done", "-"), "/", s.get("chunks_total", "-"))
+EOF
+  sleep 30
+done
+```
+
+`chunks built` rises first (about 6 min for 2,000 frames), then `upload` (about 22–25 min at 6–7 MB/s); `job:` shows the Slurm job ID once submitted. Ctrl-C to stop (not Ctrl-Z, which only pauses it).
+
+### 14.7 Upload timing (Mac, after submission)
+
+```bash
+cd ~/forge-runs/$RUN
+python3 - <<'EOF'
+import json, os, glob, datetime as dt
+T = lambda t: dt.datetime.fromtimestamp(t).strftime("%H:%M:%S")
+M = lambda a, b: "%.1f min" % ((b - a) / 60)
+launch = json.load(open(sorted(glob.glob("execution/launches/*.json"), key=os.path.getmtime)[0]))["created_at"]
+chunks = [os.stat(p).st_mtime for p in glob.glob("transfer/chunks/*") if "tmp" not in p]
+built = os.stat("transfer/bundle.json").st_mtime
+up = glob.glob("transfer/uploads/*.json")[0]; s = json.load(open(up)); up_end = os.stat(up).st_mtime
+sub = min(os.stat(p).st_mtime for p in glob.glob("execution/submissions/*.json"))
+gb = s.get("bytes_total", 0) / 1e9
+print("Build chunks  ", T(launch), "->", T(max(chunks)), M(launch, max(chunks)))
+print("Upload        ", T(built), "->", T(up_end), M(built, up_end), "| %s/%s chunks, %.2f GB, %.2f MB/s" % (s.get("chunks_done"), s.get("chunks_total"), gb, gb * 1000 / (up_end - built)))
+print("Submit        ", T(up_end), "->", T(sub), M(up_end, sub))
+print("Launch->submit", T(launch), "->", T(sub), M(launch, sub))
+EOF
+```
+
+### 14.8 Job and batch script (NERSC)
+
+```bash
+squeue -j $JOB -o "%.10i %.8T %.10M %.6D %R"            # PENDING → RUNNING
+sacct -j $JOB --format=JobID%14,State,Start,End,Elapsed,ExitCode
+scontrol write batch_script $JOB - | grep -E "wall_stop|stop_file="   # the clean time-limit stop is in
+```
+
+Only the `batch` step means the frames are still being rebuilt (6–10 min); a `.0` step appears when the nodes start.
+
+### 14.9 The 10-minute loop: nodes, LLMs, agents, answers, records, retries (NERSC)
+
+The LLM count comes from the coordinator's `status.json` (`ready/expected`: 80 for Inkling, 4 per node; 20 for Muse, 1 per node), so it's right for the current job even after Continue (the model logs are appended to, not replaced).
+
+```bash
+cd $PSCRATCH/forge-runs/$RUN
+while true; do
+  state=$(sacct -j $JOB -X --format=State,Elapsed -n | xargs)
+  info=$(python3 - 2>/dev/null <<'EOF'
+import json, glob
+s = json.load(open("execution/status.json"))
+out = "phase %s  ready LLMs %s/%s" % (s.get("phase"), s.get("healthy_replicas"), s.get("expected_replicas"))
+try:
+    d = json.load(open("summary.json"))
+    out += "  answered %d/%d failed %d gave_up %d" % (d["n_finished"], d["n_frames"], d["n_failed"], d.get("n_gave_up", 0))
+except Exception:
+    out += "  answered -/-"
+att = {}; n = 0
+for p in glob.glob("records/agent/*.jsonl"):
+    for l in open(p):
+        try: a = json.loads(l)["attempt"]
+        except Exception: continue
+        att[a] = att.get(a, 0) + 1; n += 1
+print("%s  records %d  retries %d/%d" % (out, n, att.get(2, 0), att.get(3, 0)))
+EOF
+)
+  echo "$(date +%H:%M:%S)  [$state]  nodes: $(ls nodes 2>/dev/null | wc -l)  agents: $(ls logs/agent_worker_*.log 2>/dev/null | wc -l)/1000  $info"
+  sacct -j $JOB -X -n --format=State | grep -qE "COMPLETED|FAILED|TIMEOUT|CANCELLED" && break
+  sleep 600
+done
+```
+
+`retries a/b` = records of 2nd / 3rd attempts. The loop ends by itself when the job ends. For a long watch, start `tmux` first.
+
+**If the LLM count stops short** (the agents only start when **all** servers are ready; `ready_timeout_s` later the run stops itself):
+
+```bash
+grep -L "Application startup complete" nodes/node-*/model-*.log      # first start only; after Continue use the count below
+for f in nodes/node-*/model-*.log; do echo "$f $(grep -c 'Application startup complete' $f)"; done
+N=nodes/node-00XX/model-0.log                                         # the stuck one
+ls -l --time-style=+%H:%M:%S $N; tail -n 30 $N
+grep -n -iE "error|Traceback|out of memory|NCCL|killed|timeout" $N | tail -n 20
+```
+
+A log that keeps printing `No available shared memory broadcast block found in 60 seconds` after a worker's `ERROR … Traceback` is a dead tensor-parallel worker: the server won't recover. Stop the run from the UI and Continue (the Muse run's first start, §2 of doc 09).
+
+### 14.10 Server load and memory (NERSC)
+
+```bash
+# requests and KV cache per server (latest sample)
+for f in nodes/node-*/model-0.log; do echo "$(dirname $f | cut -d/ -f2): $(grep 'KV cache usage' $f | tail -1 | grep -oE 'Running: [0-9]+ reqs, Waiting: [0-9]+ reqs.*KV cache usage: [0-9.]+%')"; done
+grep -h "GPU KV cache size" nodes/node-*/model-0.log | tail -n 3     # cache size per server
+
+# peak CPU, RAM and GPU memory per node
+python3 - <<'EOF'
+import json, glob
+print("node       CPU cores  host RAM GB  GPU mem GB")
+for p in sorted(glob.glob("nodes/node-*/telemetry.json")):
+    d = json.load(open(p))
+    print("%s  %9.0f  %11.0f  %10.0f" % (p.split("/")[1], d["peak_cpu_percent"] / 100, d["peak_rss_bytes"] / 1e9, d["peak_gpu_memory_mib"] / 1024))
+EOF
+```
+
+`Waiting` above 0 most of the time, or KV cache near 100%, means too many agents per server.
+
+### 14.11 Retry progress (NERSC)
+
+```bash
+cd $PSCRATCH/forge-runs/$RUN
+python3 - <<'EOF'
+import json, glob, collections
+recs = collections.defaultdict(list)
+for p in glob.glob("records/agent/*.jsonl"):
+    for l in open(p):
+        try: r = json.loads(l)
+        except ValueError: continue
+        recs[r["image_id"]].append(r)
+ok = lambda r: r.get("answer") is not None and (r.get("verification") or {}).get("status") != "rejected" and not (r.get("error") and r.get("stop_reason") == "tail_cutoff")
+by_att = collections.defaultdict(lambda: [0, 0]); open_frames = collections.Counter(); closed = collections.Counter(); kinds = collections.Counter()
+for img, v in recs.items():
+    v.sort(key=lambda r: r["attempt"])
+    for r in v:
+        if r.get("stop_reason") == "tail_cutoff":
+            closed["low diligence" if not r.get("error") else "gave up"] += 1
+        else:
+            by_att[r["attempt"]][0 if ok(r) else 1] += 1
+            if not ok(r): kinds[r.get("error_kind")] += 1
+    last = v[-1]
+    if not ok(last) and last.get("stop_reason") != "tail_cutoff" and last["attempt"] < 3:
+        open_frames["waiting for / running attempt %d" % (last["attempt"] + 1)] += 1
+print("attempt  runs  answered  failed")
+for a in sorted(by_att):
+    n_ok, n_bad = by_att[a]; print("   %d    %5d  %8d  %6d" % (a, n_ok + n_bad, n_ok, n_bad))
+print("why attempts failed:", kinds.most_common())
+print("frames still to retry:", dict(open_frames) or "none")
+print("closed at the tail cutoff:", dict(closed) or "none")
+s = json.load(open("summary.json"))
+print("answered %d/%d = %.2f%%  (cutoff at 99.5%% = %d)" % (s["n_finished"], s["n_frames"], 100.0 * s["n_finished"] / s["n_frames"], int(0.995 * s["n_frames"])))
+EOF
+```
+
+How a frame gets a 2nd or 3rd attempt: [`07-inkling-1000agent-v2-v3-v5-timing.md`](07-inkling-1000agent-v2-v3-v5-timing.md) §6.
+
+### 14.12 At the end: outcome (NERSC)
+
+```bash
+cd $PSCRATCH/forge-runs/$RUN
+sacct -j $JOB --format=JobID%14,State,Start,End,Elapsed,ExitCode     # want COMPLETED, 0:0
+cat execution/generations/*/finished.json 2>/dev/null | tail -1; echo
+python3 -c "import json;print(json.load(open('coverage.json'))['verdict'])"   # written a few seconds after the job ends
+```
+
+### 14.13 Timing report (NERSC, after the job; Python 3.6-safe)
+
+```bash
+cd $PSCRATCH/forge-runs/$RUN
+JOB=$JOB python3 - <<'EOF'
+import json, glob, os, subprocess, datetime as dt
+JOB = os.environ["JOB"]
+P = lambda s: dt.datetime.strptime(s, "%Y-%m-%dT%H:%M:%S").timestamp()
+T = lambda t: dt.datetime.fromtimestamp(t).strftime("%H:%M:%S")
+M = lambda a, b: "%6.1f min" % ((b - a) / 60)
+out = subprocess.check_output(["sacct", "-j", JOB, "-n", "-P", "--format=JobID,Start,End"], universal_newlines=True).split()
+steps = {r.split("|")[0]: r.split("|")[1:] for r in out}
+job_s, job_e = map(P, steps[JOB]); st_s, st_e = map(P, steps[JOB + ".0"])
+go = sorted(glob.glob("execution/generations/*/go.json"), key=os.path.getmtime)
+ready = os.stat(go[-1]).st_mtime if go else None
+recs = [json.loads(l) for p in glob.glob("records/agent/*.jsonl") for l in open(p) if l.strip()]
+work = [r for r in recs if r.get("stop_reason") != "tail_cutoff" and r["finished_at"] >= job_s]
+a0 = min(r["finished_at"] - r["seconds"] for r in work); last = max(r["finished_at"] for r in recs)
+rows = [("Frame rebuild (batch)", job_s, st_s)]
+rows += [("LLMs loading -> all ready", st_s, ready), ("Ready -> first agent frame", ready, a0)] if ready else [("LLMs load -> first agent frame", st_s, a0)]
+rows += [("Agent work (to last record)", a0, last), ("Shutdown (last record -> end)", last, job_e), ("Job total", job_s, job_e)]
+print("%-32s%9s%10s%11s" % ("Step", "Start", "End", "Took"))
+for name, a, b in rows: print("%-32s%9s%10s%11s" % (name, T(a), T(b), M(a, b)))
+done = {}
+for r in sorted(work, key=lambda r: r["finished_at"]):
+    if r.get("answer") is not None and not r.get("error") and r["image_id"] not in done: done[r["image_id"]] = r["finished_at"]
+t = sorted(done.values())
+print("frames answered after agents started (answers without an error):")
+for m in (10, 20, 30, 40, 50, 60): print("  +%2d min  %5d" % (m, sum(x <= a0 + m * 60 for x in t)))
+by = {}
+for r in work: by.setdefault(r["attempt"], []).append(r["seconds"] / 60)
+for a in sorted(by): s = sorted(by[a]); print("attempt %d: %d runs, median %.1f min, max %.1f min" % (a, len(s), s[len(s) // 2], s[-1]))
+EOF
+```
+
+The attempt maxima check the hard deadline: about 21 min for attempt 1 and 16 min for retries at Thorough.
+
+### 14.14 Results transfer timing (Mac, after the job)
+
+Set `JOB_END` to the job's End time from `sacct`:
+
+```bash
+cd ~/forge-runs/$RUN
+JOB_END="2026-12-07 16:40:33" python3 - <<'EOF'
+import os, glob, json, datetime as dt
+T = lambda t: dt.datetime.fromtimestamp(t).strftime("%H:%M:%S")
+job_end = dt.datetime.strptime(os.environ["JOB_END"], "%Y-%m-%d %H:%M:%S").timestamp()
+rec = glob.glob("records/agent/*"); bundles = glob.glob("evidence/*/*")
+ts = sorted(os.stat(p).st_mtime for p in rec + bundles)
+launch = json.load(open(sorted(glob.glob("execution/launches/*.json"), key=os.path.getmtime)[0]))["created_at"]
+print("record files:", len(rec), "| evidence bundles:", len(bundles))
+print("first result on Mac:", T(ts[0]), "| last:", T(ts[-1]), "| last vs job end: %+.1f min" % ((ts[-1] - job_end) / 60))
+print("launch -> all results: %s -> %s = %.1f min" % (T(launch), T(ts[-1]), (ts[-1] - launch) / 60))
+d = json.load(open("summary.json")); print("summary:", d["n_finished"], "answered,", d.get("n_gave_up", 0), "gave up,", d["n_done"], "done")
+r = json.load(open("execution/remote.json")); print("gateway:", r.get("phase"), r.get("scheduler_state"))
+EOF
+```
+
+After a stopped job and Continue, "launch → all results" counts the clock time from the first launch. For the run's own total, add the first launch's upload (14.7) to the completed job and the last result, as in doc 09 §3.
