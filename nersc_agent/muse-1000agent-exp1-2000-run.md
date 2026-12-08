@@ -80,14 +80,16 @@ A smaller profile, `pilot-muse-4gpu` (1 node, 8 agents), was added too, but wasn
 | **Results transfer (NERSC → Mac)** | | | |
 | First result on the Mac | 15:33:21 | | 3.5 min after the first agent frame |
 | Last result on the Mac | | 16:40:55 | 0.4 min after the job ended |
-| **Continue → all results on the Mac** | 15:18:08 | 16:40:55 | **82.8 min** |
-| **First launch → all results** (including the stopped job) | 13:39:25 | 16:40:55 | **181.5 min** |
+| **Total: launch → all results on the Mac** (the one upload + the completed job) | | | **112.7 min** |
+
+**How the total is counted:** the data was uploaded **once** (31.5 min, before the first job), and the completed job reused it. So the run's total is that upload plus the completed job: 31.5 (launch → submitted) + 0.2 (queue) + 80.6 (job) + 0.4 (last result on the Mac) = **112.7 min**. That's what a clean run without the stopped first job would take, and the figure to compare with the Inkling runs (v5: 94.0 min).
+
+The stopped first job and the wait before Continue are left out of the total. Counted by the clock, the whole afternoon took 181.5 min (13:39:25 → 16:40:55), of which 44.7 min was the stopped job and 20.0 min the gap before Continue was pressed.
 
 Notes:
 
 - **The upload was slower than in the Inkling runs:** 6.0 MB/s against 6.8–7.0, the same data and settings, so most likely the network that day.
-- **The frame rebuild took only 2.9 min** on the second job (6.0–9.7 min in the Inkling runs), because the frames were mostly in place from the first job.
-- **Without the failed first job,** the run would have been about 31.5 min of upload plus 80.6 min of job time.
+- **The frame rebuild took only 2.9 min** on the second job (6.0–9.7 min in the Inkling runs), because the frames were mostly in place from the first job. A clean first run would rebuild in about 6–10 min, so its total would be about 3–7 min longer than 112.7.
 
 ---
 
@@ -147,6 +149,7 @@ These counts leave out the low-diligence answers kept on final attempts, so Muse
 | Servers / agents per server | 80 / 12.5 | 20 / 50 |
 | Agent work | **45.7 min** | 68.1 min |
 | Slurm job total | **64.6 min** | 80.6 min |
+| **Total: launch → all results on the Mac** | **94.0 min** | 112.7 min (one upload + the completed job) |
 | First attempts failed | **2.4%** | 5.1% |
 | 2nd / 3rd attempts | **48 / 2** | 102 / 39 |
 | Accepted by the checker | 1,741 | **1,764** |
