@@ -24,6 +24,7 @@ This README is the setup log and runbook. The other docs are numbered in the ord
 | 10 | [`10-fleet-run-monitoring.md`](10-fleet-run-monitoring.md) | Reference: monitoring and timing commands (§14: quick command sheet for current runs) |
 | 11 | [`11-external-llm-server.md`](11-external-llm-server.md) | Reference: design proposal for a long-lived LLM server |
 | 12 | [`12-open-issues.md`](12-open-issues.md) | Open issues and next steps, from all the runs |
+| 13 | [`13-academy-analysis.md`](13-academy-analysis.md) | Analysis: Academy (Globus Labs' agent middleware), Tanny's proof of concept, and where it could fit in FORGE |
 
 Also in this folder:
 
