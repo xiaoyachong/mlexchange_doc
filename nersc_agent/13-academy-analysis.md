@@ -1,6 +1,6 @@
 # Academy and FORGE: what Academy is, and where it could fit (analysis)
 
-Author: Xiaoya Chong · Date: 2026-12-09 (Pacific) · Status: **analysis only, nothing implemented**
+Author: Xiaoya Chong · Date: 2026-12-09, updated 2026-12-14 (Pacific) · Status: **analysis only, nothing implemented**
 
 Notes on [Academy](https://academy-agents.org/) (Globus Labs' agent middleware), Tanny's proof of concept that uses it (`forge_academy_multiagents`), and which parts of FORGE's agent fleet it could replace. Written after the 1,000-agent runs (docs 06–09).
 
@@ -10,6 +10,15 @@ Related docs:
 - [`12-open-issues.md`](12-open-issues.md): open items, including the SFAPI key and the upload.
 
 Secrets are left out: no keys, tokens or IP addresses.
+
+## Summary
+
+- **Academy** is a Python framework for long-lived agents that call each other across a laptop, HPC centres and the cloud, with messages going through an *exchange*.
+- **Tanny's `forge_academy_multiagents`** runs 2 Academy agents on synthetic 1D patterns; only the laptop mode is verified so far.
+- **For our 1,000-agent batch runs, keep the FORGE fleet.** Academy would mostly duplicate what FORGE already does.
+- **Where Academy could help FORGE:** job submission through Globus Compute (no 2-day SFAPI key), live status by message, and future cross-site workflows (beamline ↔ NERSC).
+
+Contents: [1. What Academy is](#1-what-academy-is) · [2. Tanny's proof of concept](#2-tannys-proof-of-concept-forge_academy_multiagents) · [3. Benefits and costs](#3-benefits-and-costs-for-us) · [4. Do agents have to keep running?](#4-do-the-agents-have-to-keep-running) · [5. What it could replace](#5-which-parts-of-forge-academy-could-replace) · [6. Recommendation](#6-recommendation) · [7. Next steps](#7-next-steps)
 
 ---
 
@@ -31,7 +40,82 @@ Deployment goes from a laptop (threads, local exchange), to several nodes (proce
 
 Links: [site](https://academy-agents.org/) · [docs](https://docs.academy-agents.org/stable/) · [GitHub](https://github.com/academy-agents/academy) · [paper, arXiv 2505.05428](https://arxiv.org/abs/2505.05428)
 
-The site lists version 0.5.0, while Tanny's repo uses `academy-py` 1.0.0; check the docs for the current release.
+Tanny's repo pins `academy-py` 1.0.0 and Python 3.13 (the dashboard client needs 3.13). The examples below use that version; check the docs if you use a newer one.
+
+### 1.1 How a call travels
+
+```
+driver (laptop)                     exchange                       agent (laptop or Perlmutter node)
+---------------                     --------                       ---------------------------------
+handle.add(2)  ──── request ────▶  mailbox of agent  ──────────▶  @action add(2) runs
+       ◀───────────── reply ─────  mailbox of caller ◀──────────  returns 2
+```
+
+Agents and the driver only make **outgoing** connections to the exchange. That is why an agent on a compute node can reach a service that only the laptop can reach (the relay pattern in section 2).
+
+### 1.2 Minimal example (laptop, no Redis or Globus)
+
+```python
+import asyncio
+from concurrent.futures import ThreadPoolExecutor
+
+from academy.agent import Agent, action
+from academy.exchange import LocalExchangeFactory
+from academy.manager import Manager
+
+
+class Counter(Agent):
+    """Keeps state between calls; other code calls its @action methods."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.count = 0
+
+    @action
+    async def add(self, n: int) -> int:
+        self.count += n
+        return self.count
+
+
+async def main() -> None:
+    async with await Manager.from_exchange_factory(
+        factory=LocalExchangeFactory(),
+        executors=ThreadPoolExecutor(),
+    ) as manager:
+        counter = await manager.launch(Counter)   # returns a Handle
+        print(await counter.add(2))                # 2
+        print(await counter.add(3))                # 5
+
+
+asyncio.run(main())
+```
+
+Install with `pip install academy-py`. When the `async with` block ends, the manager stops the agents.
+
+### 1.3 Same agents, different backend
+
+Only the exchange and the executor change; the agent classes stay the same (from Tanny's `run.py`):
+
+```python
+# Laptop: Redis in Docker + local processes
+factory = RedisExchangeFactory("localhost", 6379, socket_timeout=None)
+executor = ProcessPoolExecutor(max_workers=2, mp_context=multiprocessing.get_context("spawn"))
+
+# NERSC: Academy's hosted exchange (Globus sign-in) + Globus Compute on Perlmutter
+factory = HttpExchangeFactory()
+executor = GlobusComputeExecutor(
+    endpoint_id=os.environ["GLOBUS_COMPUTE_ENDPOINT_ID"],
+    user_endpoint_config={"account": os.environ["NERSC_ACCOUNT"],
+                          "qos": "debug", "walltime": "00:30:00", "workers": 2},
+)
+
+async with await Manager.from_exchange_factory(
+    factory=factory, executors={"workers": executor}, default_executor="workers",
+) as manager:
+    ...
+```
+
+Academy also has `@loop` for an agent's own background loop (for example polling an instrument). Tanny's repo does not use it, so it is not tested here.
 
 ---
 
@@ -44,6 +128,71 @@ GitHub `als-computing/forge_academy_multiagents` (branch `main`).
 - **The LLM is GLM-5.3-flash on `shelley.als.lbl.gov`**, reached through an SSH tunnel from the laptop. The agents never call it directly: an `LLMRelayAgent` forwards their requests, so agents on Perlmutter can use an LLM only the laptop can reach.
 - **The driver** (`run.py`) splits the data, launches the agents, collects the results, and scores how often the LLM picked the right tool.
 - **Optional dashboard** (dashboard.academy-agents.org): agents on a map, live logs, CPU and memory.
+
+**Files:**
+
+| File | What it does |
+|---|---|
+| `run.py` | the driver: builds the dataset, picks the backend, launches the agents, collects and scores the results |
+| `src/scatter_agents/agents.py` | `AnalysisAgent`, `LLMRelayAgent`, and `FakeRelayAgent` (canned answers, for testing without an LLM) |
+| `src/scatter_agents/tools.py` | `summarize`, `find_peaks`, `analyze_diffuse_signal` |
+| `src/scatter_agents/data.py` | synthetic crystalline and amorphous patterns, with labels |
+| `src/scatter_agents/experiment.py` | splitting the work, scoring, concurrency stats |
+| `nersc/` | Globus Compute endpoint setup for Perlmutter (`setup_perlmutter.sh`, config template) |
+
+**One run, step by step:**
+
+1. `run.py` makes the dataset and splits it between the 2 agents.
+2. It launches the relay in the driver's own event loop, then the 2 analysis agents on the chosen executor, and waits until they are up (on NERSC this includes the Slurm queue).
+3. It sends each agent its patterns in batches (`process_batch`).
+4. Each agent, per pattern: summarizes it (about 200 tokens), asks the relay `chat(...)`, parses the tool choice, runs the tool, records times.
+5. The driver collects the records and each agent's counters (`get_state`), then scores tool choice and concurrency.
+
+**The agent-calls-agent pattern, simplified from `agents.py`:**
+
+```python
+class LLMRelay(Agent):
+    """Runs where the LLM is reachable (here: the laptop)."""
+
+    def __init__(self, base_url: str, model: str) -> None:
+        super().__init__()
+        self.base_url, self.model = base_url, model
+
+    async def agent_on_startup(self) -> None:          # runs once, on the agent's host
+        from openai import AsyncOpenAI
+        self.client = AsyncOpenAI(base_url=self.base_url, api_key="EMPTY")
+
+    @action
+    async def chat(self, messages: list[dict]) -> str:
+        r = await self.client.chat.completions.create(model=self.model, messages=messages)
+        return r.choices[0].message.content
+
+
+class Analyst(Agent):
+    """Runs anywhere: laptop processes or a Perlmutter node."""
+
+    def __init__(self, llm: Handle[LLMRelay]) -> None:
+        super().__init__()
+        self.llm = llm                                  # a handle, passed in at launch
+
+    @action
+    async def classify(self, summary: str) -> str:
+        return await self.llm.chat([{"role": "user", "content": summary}])
+
+
+# driver:
+#   relay   = await manager.launch(LLMRelay, kwargs={...}, executor="event_loop")
+#   analyst = await manager.launch(Analyst, kwargs={"llm": relay})
+```
+
+**Lessons already in her code (worth keeping if FORGE uses Academy):**
+
+| Issue | Fix in the repo |
+|---|---|
+| redis-py's default 5 s socket timeout stops the mailbox listener after about a minute of quiet, and the run hangs | `RedisExchangeFactory(..., socket_timeout=None)` |
+| The caller cannot rebuild OpenAI's exception types, which hides the real error | the relay re-raises as a plain `RuntimeError` with the original message |
+| On NERSC agents start only when the Slurm job starts | `wait_until_ready` waits (with a timeout) before sending work |
+| One bad pattern should not stop a batch | errors are recorded per pattern and the batch carries on |
 
 | Step | `--backend` | Exchange | Where the 2 agents run | Status (per its README) |
 |---|---|---|---|---|
