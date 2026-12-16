@@ -1,0 +1,123 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="980" viewBox="0 0 1600 980" font-family="Inter, Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+  <defs>
+    <marker id="aB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#2563eb"/></marker>
+    <marker id="aG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#059669"/></marker>
+    <marker id="aO" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ea580c"/></marker>
+    <style>
+      .zone{fill:#f8fafc;stroke:#cbd5e1;stroke-width:2}
+      .zt{font-size:26px;font-weight:700;fill:#0f172a}
+      .zs{font-size:16px;fill:#64748b}
+      .box{fill:#fff;stroke:#94a3b8;stroke-width:1.5}
+      .inner{fill:#eef2f7;stroke:#cbd5e1;stroke-width:1.5;stroke-dasharray:6 4}
+      .bt{font-size:18px;font-weight:600;fill:#0f172a}
+      .bs{font-size:14.5px;fill:#475569}
+      .lab{font-size:15px;font-weight:600}
+      .num{font-size:15px;font-weight:700;fill:#fff}
+    </style>
+  </defs>
+  <rect width="1600" height="980" fill="#ffffff"/>
+  <text x="800" y="48" text-anchor="middle" font-size="30" font-weight="700" fill="#0f172a">forge_academy_multiagents: Step 2 (--backend nersc)</text>
+
+  <!-- MAC -->
+  <rect class="zone" x="30" y="80" width="470" height="640" rx="16"/>
+  <text class="zt" x="55" y="120">Your Mac</text>
+  <text class="zs" x="55" y="144">keep it awake for the whole run</text>
+  <rect class="inner" x="55" y="165" width="420" height="345" rx="12"/>
+  <text class="bs" x="72" y="190" font-weight="600">Docker container (docker compose run app)</text>
+  <rect class="box" x="75" y="205" width="380" height="88" rx="10"/>
+  <text class="bt" x="92" y="236">run.py: the driver</text>
+  <text class="bs" x="92" y="260">makes the dataset, splits it, launches agents,</text>
+  <text class="bs" x="92" y="280">sends batches, collects and scores results</text>
+  <rect class="box" x="75" y="310" width="380" height="88" rx="10"/>
+  <text class="bt" x="92" y="341">LLMRelayAgent</text>
+  <text class="bs" x="92" y="365">runs inside the driver; forwards each chat</text>
+  <text class="bs" x="92" y="385">request to the LLM (makes no decisions)</text>
+  <rect class="box" x="75" y="415" width="380" height="75" rx="10" fill="#f1f5f9"/>
+  <text class="bt" x="92" y="446" fill="#64748b">Redis exchange</text>
+  <text class="bs" x="92" y="470">Step 0 only; not used here</text>
+  <rect class="box" x="55" y="530" width="420" height="75" rx="10"/>
+  <text class="bt" x="72" y="561">SSH tunnel  localhost:18000</text>
+  <text class="bs" x="72" y="585">ssh -N -L 18000:localhost:8000 shelley</text>
+  <rect class="box" x="55" y="620" width="420" height="80" rx="10"/>
+  <text class="bt" x="72" y="651">results/run-…-nersc-….json</text>
+  <text class="bs" x="72" y="675">results saved here; Globus tokens in Docker volumes</text>
+
+  <!-- INTERNET -->
+  <rect class="zone" x="560" y="80" width="480" height="440" rx="16"/>
+  <text class="zt" x="585" y="120">Internet services</text>
+  <text class="zs" x="585" y="144">you sign in once with your LBL login</text>
+  <rect class="box" x="585" y="165" width="430" height="100" rx="10"/>
+  <text class="bt" x="602" y="197">Academy hosted exchange</text>
+  <text class="bs" x="602" y="221">one mailbox per agent; carries every message</text>
+  <text class="bs" x="602" y="241">(max 512 kB each); holds messages until read</text>
+  <rect class="box" x="585" y="285" width="430" height="100" rx="10"/>
+  <text class="bt" x="602" y="317">Globus Compute service</text>
+  <text class="bs" x="602" y="341">passes the "start these 2 agents" request</text>
+  <text class="bs" x="602" y="361">to your endpoint on Perlmutter</text>
+  <rect class="box" x="585" y="405" width="430" height="90" rx="10"/>
+  <text class="bt" x="602" y="437">Globus Auth</text>
+  <text class="bs" x="602" y="461">identity only (scopes: academy_exchange,</text>
+  <text class="bs" x="602" y="481">Globus Compute); no file access</text>
+
+  <!-- NERSC -->
+  <rect class="zone" x="1100" y="80" width="470" height="640" rx="16"/>
+  <text class="zt" x="1125" y="120">NERSC Perlmutter</text>
+  <text class="zs" x="1125" y="144">connects only outward (HTTPS)</text>
+  <rect class="box" x="1125" y="165" width="420" height="120" rx="10"/>
+  <text class="bt" x="1142" y="197">Login node</text>
+  <text class="bs" x="1142" y="221">Globus Compute endpoint "academy-test"</text>
+  <text class="bs" x="1142" y="241">started once with --detach; submits the</text>
+  <text class="bs" x="1142" y="261">Slurm job; config in ~/.globus_compute/</text>
+  <rect class="inner" x="1125" y="320" width="420" height="250" rx="12"/>
+  <text class="bs" x="1142" y="345" font-weight="600">Compute node: 1 Slurm job (debug QOS, CPU, 30 min)</text>
+  <rect class="box" x="1145" y="362" width="380" height="88" rx="10"/>
+  <text class="bt" x="1162" y="393">AnalysisAgent  agent-0</text>
+  <text class="bs" x="1162" y="417">summarize → ask LLM → run the chosen tool</text>
+  <text class="bs" x="1162" y="437">(find_peaks or analyze_diffuse_signal)</text>
+  <rect class="box" x="1145" y="465" width="380" height="88" rx="10"/>
+  <text class="bt" x="1162" y="496">AnalysisAgent  agent-1</text>
+  <text class="bs" x="1162" y="520">same code, its own half of the patterns;</text>
+  <text class="bs" x="1162" y="540">both run at the same time</text>
+  <rect class="box" x="1125" y="600" width="420" height="100" rx="10"/>
+  <text class="bt" x="1142" y="631" style="font-size:15.5px">$PSCRATCH/SYNAPS/forge_academy_multiagents</text>
+  <text class="bs" x="1142" y="655">project copy (rsync) + conda_env/ (Python 3.13)</text>
+  <text class="bs" x="1142" y="675">the agents run this code</text>
+
+  <!-- SHELLEY -->
+  <rect class="zone" x="560" y="580" width="480" height="140" rx="16"/>
+  <text class="zt" x="585" y="620">shelley.als.lbl.gov</text>
+  <rect class="box" x="585" y="638" width="430" height="64" rx="10"/>
+  <text class="bt" x="602" y="666">vLLM: glm-5.3-flash  (port 8000)</text>
+  <text class="bs" x="602" y="688">reachable only from your Mac, through the tunnel</text>
+
+  <!-- 1 launch (blue) -->
+  <path d="M455 230 C520 230, 520 335, 585 335" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#aB)"/>
+  <path d="M1015 320 C1065 320, 1070 225, 1125 225" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#aB)"/>
+  <path d="M1500 285 L1500 320" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#aB)"/>
+  <circle cx="520" cy="282" r="13" fill="#2563eb"/><text class="num" x="520" y="287" text-anchor="middle">1</text>
+
+  <!-- 2 messages (green, both ways) -->
+  <path d="M455 250 C530 250, 530 200, 585 200" fill="none" stroke="#059669" stroke-width="3" marker-start="url(#aG)" marker-end="url(#aG)"/>
+  <path d="M1015 205 C1080 205, 1085 405, 1145 405" fill="none" stroke="#059669" stroke-width="3" marker-start="url(#aG)" marker-end="url(#aG)"/>
+  <path d="M1015 230 C1070 230, 1075 505, 1145 505" fill="none" stroke="#059669" stroke-width="3" marker-start="url(#aG)" marker-end="url(#aG)"/>
+  <circle cx="1068" cy="300" r="13" fill="#059669"/><text class="num" x="1068" y="305" text-anchor="middle">2</text>
+
+  <!-- 3 LLM path (orange) -->
+  <path d="M585 255 C545 262, 500 300, 455 355" fill="none" stroke="#ea580c" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#aO)"/>
+  <path d="M435 398 L435 530" fill="none" stroke="#ea580c" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#aO)"/>
+  <path d="M475 570 C530 570, 530 670, 585 670" fill="none" stroke="#ea580c" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#aO)"/>
+  <circle cx="435" cy="465" r="13" fill="#ea580c"/><text class="num" x="435" y="470" text-anchor="middle">3</text>
+
+  <!-- legend -->
+  <rect x="30" y="760" width="1540" height="190" rx="14" fill="#f8fafc" stroke="#e2e8f0"/>
+  <circle cx="62" cy="800" r="13" fill="#2563eb"/><text class="num" x="62" y="805" text-anchor="middle">1</text>
+  <text class="lab" x="88" y="806" fill="#2563eb">Launch (once per run):</text>
+  <text class="bs" x="285" y="806" font-size="16">driver → Globus Compute service → endpoint on the login node → Slurm job → the 2 agents start on a compute node.</text>
+  <circle cx="62" cy="850" r="13" fill="#059669"/><text class="num" x="62" y="855" text-anchor="middle">2</text>
+  <text class="lab" x="88" y="856" fill="#059669">Messages (all the time):</text>
+  <text class="bs" x="285" y="856" font-size="16">driver ↔ Academy exchange ↔ agents: batches of patterns out, results back. Everyone connects outward; nothing connects in.</text>
+  <circle cx="62" cy="900" r="13" fill="#ea580c"/><text class="num" x="62" y="905" text-anchor="middle">3</text>
+  <text class="lab" x="88" y="906" fill="#ea580c">Each LLM call:</text>
+  <text class="bs" x="285" y="906" font-size="16">agent → exchange → LLMRelayAgent on the Mac → SSH tunnel → shelley, and the answer back the same way. The LLM sees only a ~200-token summary.</text>
+  <text class="bs" x="285" y="934" font-size="15" fill="#64748b">Step 0 instead: Redis on the Mac replaces the exchange, the agents run in the container, and Globus is not used.</text>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTpjZjc1MDMzMi02ZDQ1LTRmNjMtYjlkYS05N2NlMjhmNWU4MzkAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaEJlOE8IVXE3x2oC+RyzkzAAAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo5NTY3NzY1ZS1kMmE0LTQ4Y2QtYmUxZS1mYzAxOTYyNDBkOWFscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNoD5OdDDHzuER9ZDSKGewRgAAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFgg32WQHbyuDkbXt7JwrZ1bSmLD+A9Z4oS42qbO35QIbzGkZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaEPedamHUROlFX7XcubziNIAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYILRm/SbECMMWh4Q4Gw2MW6ap6kYbY82frSddPf3mufboZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GSSlZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOmNmNzUwMzMyLTZkNDUtNGY2My1iOWRhLTk3Y2UyOGY1ZTgzOS9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOjMzNjcwM2JiLTQwOTEtNDhjYi1iOWFjLWRlNDJkMDcxZWYyZnJjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCDfZZAdvK4ORte3snCtnVtKYsP4D1nihLjaps7flAhvMaJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFggV+h9FxxW1ixcqFRroY2SlPra9lv8hcsRKNefFZYJ2yuiY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgg/PNWes4OjyX6lZXl2DBQ8lyCLl6jDGe4crZjKTMipr90Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQD2ew0SuDDFJ/eAuzU29YIHcNeQ8opTnaHxPLvoS6kqSVwaQeAqcGhM4yjVQG1s4Vogjk7sPWtD+9ruMR6UhUpc=</c2pa:manifest></metadata></svg>

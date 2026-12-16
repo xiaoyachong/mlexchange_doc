@@ -8,6 +8,7 @@ Related docs:
 
 - [`11-external-llm-server.md`](11-external-llm-server.md): a long-lived LLM server without Academy.
 - [`12-open-issues.md`](12-open-issues.md): open items, including the SFAPI key and the upload.
+- [`16-academy-demo-how-to-run.md`](16-academy-demo-how-to-run.md): how to run Tanny's demo in its four modes, with our results.
 
 Secrets are left out: no keys, tokens or IP addresses.
 

@@ -27,6 +27,7 @@ This README is the setup log and runbook. The other docs are numbered in the ord
 | 13 | [`13-academy-analysis.md`](13-academy-analysis.md) | Analysis: Academy (Globus Labs' agent middleware), Tanny's proof of concept, and where it could fit in FORGE |
 | 14 | [`14-how-to-run-a-fleet.md`](14-how-to-run-a-fleet.md) | **Runbook:** one run from checklist to results, with profiles, expected timing and cost |
 | 15 | [`15-results-and-verification.md`](15-results-and-verification.md) | Reference: how a frame is checked, diligence levels, outcome labels, reading one frame in the UI |
+| 16 | [`16-academy-demo-how-to-run.md`](16-academy-demo-how-to-run.md) | Academy demo (`forge_academy_multiagents`): the four modes, how to run each, and our results |
 
 Also in this folder:
 

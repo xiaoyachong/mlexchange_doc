@@ -1,0 +1,223 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1650" height="1200" viewBox="0 0 1650 1200" font-family="Inter, Helvetica, Arial, sans-serif" xmlns:c2pa="http://c2pa.org/manifest">
+<defs>
+<marker id="mA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#2563eb"/></marker>
+<marker id="mB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#059669"/></marker>
+<marker id="mC" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#7c3aed"/></marker>
+<marker id="mD" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" fill="#ea580c"/></marker>
+</defs>
+<rect width="1650" height="1200" fill="#fff"/>
+<text x="825.0" y="52" text-anchor="middle" font-size="30" font-weight="700" fill="#0f172a">forge_academy_multiagents: the four ways to run it</text>
+<text x="825.0" y="84" text-anchor="middle" font-size="17" fill="#64748b">Same agents and driver in every mode; only --backend changes. Coloured = used in that mode, grey = not used. ↔ messages, → one-way.</text>
+<g transform="translate(30,110)">
+<rect x="0" y="0" width="780" height="500" rx="16" fill="#fff" stroke="#2563eb" stroke-width="3"/>
+<rect x="0" y="0" width="780" height="62" rx="16" fill="#2563eb"/><rect x="0" y="40" width="780" height="22" fill="#2563eb"/>
+<text x="22" y="40" font-size="23" font-weight="700" fill="#fff">A. Step 0 · Local</text>
+<text x="758" y="40" font-size="15" fill="#fff" text-anchor="end" font-family="Menlo, monospace">--backend local</text>
+<rect x="18" y="78" width="234" height="308" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="28" y="100" font-size="14" font-weight="700" fill="#334155">Your Mac</text>
+<rect x="273" y="78" width="234" height="296" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="283" y="100" font-size="14" font-weight="700" fill="#334155">Internet</text>
+<rect x="533" y="78" width="234" height="206" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="543" y="100" font-size="14" font-weight="700" fill="#334155">NERSC Perlmutter</text>
+<rect x="533" y="296" width="234" height="90" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="543" y="318" font-size="14" font-weight="700" fill="#334155">shelley</text>
+<rect x="30" y="110" width="210" height="54" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="42" y="131" font-size="15" font-weight="600" fill="#0f172a">Driver + LLM relay</text>
+<text x="42" y="151" font-size="12.5" fill="#475569">run.py, in Docker</text>
+<rect x="30" y="180" width="210" height="54" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="42" y="201" font-size="15" font-weight="600" fill="#0f172a">Agents ×2</text>
+<text x="42" y="221" font-size="12.5" fill="#475569">processes in Docker</text>
+<rect x="30" y="250" width="210" height="54" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="42" y="271" font-size="15" font-weight="600" fill="#0f172a">Redis exchange</text>
+<text x="42" y="291" font-size="12.5" fill="#475569">local only</text>
+<rect x="30" y="320" width="210" height="54" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="42" y="341" font-size="15" font-weight="600" fill="#0f172a">SSH tunnel :18000</text>
+<text x="42" y="361" font-size="12.5" fill="#475569">to shelley</text>
+<rect x="285" y="110" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="297" y="131" font-size="15" font-weight="600" fill="#b4bcc8">Academy exchange</text>
+<text x="297" y="151" font-size="12.5" fill="#c8cfd8">hosted, internet</text>
+<rect x="285" y="250" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="297" y="271" font-size="15" font-weight="600" fill="#b4bcc8">Dashboard agent</text>
+<text x="297" y="291" font-size="12.5" fill="#c8cfd8">dashboard.academy-agents.org</text>
+<rect x="285" y="180" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="297" y="201" font-size="15" font-weight="600" fill="#b4bcc8">Globus Compute</text>
+<text x="297" y="221" font-size="12.5" fill="#c8cfd8">cloud service</text>
+<rect x="285" y="320" width="210" height="40" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="297" y="345.0" font-size="15" font-weight="600" fill="#b4bcc8">Globus Auth (login)</text>
+<rect x="545" y="110" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="557" y="131" font-size="15" font-weight="600" fill="#b4bcc8">Endpoint</text>
+<text x="557" y="151" font-size="12.5" fill="#c8cfd8">login node, --detach</text>
+<rect x="545" y="200" width="210" height="70" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="557" y="221" font-size="15" font-weight="600" fill="#b4bcc8">Agents ×2</text>
+<text x="557" y="241" font-size="12.5" fill="#c8cfd8">Slurm job, debug QOS, CPU node</text>
+<rect x="545" y="320" width="210" height="54" rx="8" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+<text x="557" y="341" font-size="15" font-weight="600" fill="#0f172a">glm-5.3-flash (vLLM)</text>
+<text x="557" y="361" font-size="12.5" fill="#475569">shelley.als.lbl.gov</text>
+<polyline points="30,130 23,130 23,270 30,270" fill="none" stroke="#2563eb" stroke-width="3" marker-start="url(#mA)" marker-end="url(#mA)"/>
+<line x1="135" y1="234" x2="135" y2="250" stroke="#2563eb" stroke-width="3" marker-start="url(#mA)" marker-end="url(#mA)"/>
+<polyline points="240,150 262,150 262,347 240,347" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#mA)"/>
+<polyline points="135,374 135,394 650,394 650,374" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#mA)"/>
+<rect x="18" y="420" width="744" height="30" rx="8" fill="#dbeafe"/>
+<text x="32" y="441" font-size="15" font-weight="700" fill="#2563eb">TESTED ✓  fake LLM 50% · real LLM 20/20</text>
+<text x="22" y="480" font-size="14.5" fill="#334155">Everything on the Mac; Redis carries the messages. No Globus, no NERSC.</text>
+</g>
+<g transform="translate(840,110)">
+<rect x="0" y="0" width="780" height="500" rx="16" fill="#fff" stroke="#059669" stroke-width="3"/>
+<rect x="0" y="0" width="780" height="62" rx="16" fill="#059669"/><rect x="0" y="40" width="780" height="22" fill="#059669"/>
+<text x="22" y="40" font-size="23" font-weight="700" fill="#fff">B. Step 1a · Hosted exchange</text>
+<text x="758" y="40" font-size="15" fill="#fff" text-anchor="end" font-family="Menlo, monospace">--backend hosted</text>
+<rect x="18" y="78" width="234" height="308" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="28" y="100" font-size="14" font-weight="700" fill="#334155">Your Mac</text>
+<rect x="273" y="78" width="234" height="296" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="283" y="100" font-size="14" font-weight="700" fill="#334155">Internet</text>
+<rect x="533" y="78" width="234" height="206" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="543" y="100" font-size="14" font-weight="700" fill="#334155">NERSC Perlmutter</text>
+<rect x="533" y="296" width="234" height="90" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="543" y="318" font-size="14" font-weight="700" fill="#334155">shelley</text>
+<rect x="30" y="110" width="210" height="54" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="42" y="131" font-size="15" font-weight="600" fill="#0f172a">Driver + LLM relay</text>
+<text x="42" y="151" font-size="12.5" fill="#475569">run.py, in Docker</text>
+<rect x="30" y="180" width="210" height="54" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="42" y="201" font-size="15" font-weight="600" fill="#0f172a">Agents ×2</text>
+<text x="42" y="221" font-size="12.5" fill="#475569">processes in Docker</text>
+<rect x="30" y="250" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="42" y="271" font-size="15" font-weight="600" fill="#b4bcc8">Redis exchange</text>
+<text x="42" y="291" font-size="12.5" fill="#c8cfd8">local only</text>
+<rect x="30" y="320" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="42" y="341" font-size="15" font-weight="600" fill="#b4bcc8">SSH tunnel :18000</text>
+<text x="42" y="361" font-size="12.5" fill="#c8cfd8">to shelley</text>
+<rect x="285" y="110" width="210" height="54" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="297" y="131" font-size="15" font-weight="600" fill="#0f172a">Academy exchange</text>
+<text x="297" y="151" font-size="12.5" fill="#475569">hosted, internet</text>
+<rect x="285" y="250" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="297" y="271" font-size="15" font-weight="600" fill="#b4bcc8">Dashboard agent</text>
+<text x="297" y="291" font-size="12.5" fill="#c8cfd8">dashboard.academy-agents.org</text>
+<rect x="285" y="180" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="297" y="201" font-size="15" font-weight="600" fill="#b4bcc8">Globus Compute</text>
+<text x="297" y="221" font-size="12.5" fill="#c8cfd8">cloud service</text>
+<rect x="285" y="320" width="210" height="40" rx="8" fill="#d1fae5" stroke="#059669" stroke-width="2"/>
+<text x="297" y="345.0" font-size="15" font-weight="600" fill="#0f172a">Globus Auth (login)</text>
+<rect x="545" y="110" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="557" y="131" font-size="15" font-weight="600" fill="#b4bcc8">Endpoint</text>
+<text x="557" y="151" font-size="12.5" fill="#c8cfd8">login node, --detach</text>
+<rect x="545" y="200" width="210" height="70" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="557" y="221" font-size="15" font-weight="600" fill="#b4bcc8">Agents ×2</text>
+<text x="557" y="241" font-size="12.5" fill="#c8cfd8">Slurm job, debug QOS, CPU node</text>
+<rect x="545" y="320" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="557" y="341" font-size="15" font-weight="600" fill="#b4bcc8">glm-5.3-flash (vLLM)</text>
+<text x="557" y="361" font-size="12.5" fill="#c8cfd8">shelley.als.lbl.gov</text>
+<line x1="240" y1="137" x2="285" y2="137" stroke="#059669" stroke-width="3" marker-start="url(#mB)" marker-end="url(#mB)"/>
+<line x1="233" y1="180" x2="292" y2="164" stroke="#059669" stroke-width="3" marker-start="url(#mB)" marker-end="url(#mB)"/>
+<rect x="18" y="420" width="744" height="30" rx="8" fill="#d1fae5"/>
+<text x="32" y="441" font-size="15" font-weight="700" fill="#059669">TESTED ✓  fake LLM, ratio 1.82</text>
+<text x="22" y="480" font-size="14.5" fill="#334155">Agents still on the Mac; messages go through Academy's server. Globus login once.</text>
+</g>
+<g transform="translate(30,640)">
+<rect x="0" y="0" width="780" height="500" rx="16" fill="#fff" stroke="#7c3aed" stroke-width="3"/>
+<rect x="0" y="0" width="780" height="62" rx="16" fill="#7c3aed"/><rect x="0" y="40" width="780" height="22" fill="#7c3aed"/>
+<text x="22" y="40" font-size="23" font-weight="700" fill="#fff">C. Step 1b · Dashboard</text>
+<text x="758" y="40" font-size="15" fill="#fff" text-anchor="end" font-family="Menlo, monospace">--backend hosted --dashboard</text>
+<rect x="18" y="78" width="234" height="308" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="28" y="100" font-size="14" font-weight="700" fill="#334155">Your Mac</text>
+<rect x="273" y="78" width="234" height="296" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="283" y="100" font-size="14" font-weight="700" fill="#334155">Internet</text>
+<rect x="533" y="78" width="234" height="206" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="543" y="100" font-size="14" font-weight="700" fill="#334155">NERSC Perlmutter</text>
+<rect x="533" y="296" width="234" height="90" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="543" y="318" font-size="14" font-weight="700" fill="#334155">shelley</text>
+<rect x="30" y="110" width="210" height="54" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="42" y="131" font-size="15" font-weight="600" fill="#0f172a">Driver + LLM relay</text>
+<text x="42" y="151" font-size="12.5" fill="#475569">run.py, in Docker</text>
+<rect x="30" y="180" width="210" height="54" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="42" y="201" font-size="15" font-weight="600" fill="#0f172a">Agents ×2</text>
+<text x="42" y="221" font-size="12.5" fill="#475569">processes in Docker</text>
+<rect x="30" y="250" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="42" y="271" font-size="15" font-weight="600" fill="#b4bcc8">Redis exchange</text>
+<text x="42" y="291" font-size="12.5" fill="#c8cfd8">local only</text>
+<rect x="30" y="320" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="42" y="341" font-size="15" font-weight="600" fill="#b4bcc8">SSH tunnel :18000</text>
+<text x="42" y="361" font-size="12.5" fill="#c8cfd8">to shelley</text>
+<rect x="285" y="110" width="210" height="54" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="297" y="131" font-size="15" font-weight="600" fill="#0f172a">Academy exchange</text>
+<text x="297" y="151" font-size="12.5" fill="#475569">hosted, internet</text>
+<rect x="285" y="250" width="210" height="54" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="297" y="271" font-size="15" font-weight="600" fill="#0f172a">Dashboard agent</text>
+<text x="297" y="291" font-size="12.5" fill="#475569">dashboard.academy-agents.org</text>
+<rect x="285" y="180" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="297" y="201" font-size="15" font-weight="600" fill="#b4bcc8">Globus Compute</text>
+<text x="297" y="221" font-size="12.5" fill="#c8cfd8">cloud service</text>
+<rect x="285" y="320" width="210" height="40" rx="8" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+<text x="297" y="345.0" font-size="15" font-weight="600" fill="#0f172a">Globus Auth (login)</text>
+<rect x="545" y="110" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="557" y="131" font-size="15" font-weight="600" fill="#b4bcc8">Endpoint</text>
+<text x="557" y="151" font-size="12.5" fill="#c8cfd8">login node, --detach</text>
+<rect x="545" y="200" width="210" height="70" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="557" y="221" font-size="15" font-weight="600" fill="#b4bcc8">Agents ×2</text>
+<text x="557" y="241" font-size="12.5" fill="#c8cfd8">Slurm job, debug QOS, CPU node</text>
+<rect x="545" y="320" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="557" y="341" font-size="15" font-weight="600" fill="#b4bcc8">glm-5.3-flash (vLLM)</text>
+<text x="557" y="361" font-size="12.5" fill="#c8cfd8">shelley.als.lbl.gov</text>
+<line x1="240" y1="137" x2="285" y2="137" stroke="#7c3aed" stroke-width="3" marker-start="url(#mC)" marker-end="url(#mC)"/>
+<line x1="233" y1="180" x2="292" y2="164" stroke="#7c3aed" stroke-width="3" marker-start="url(#mC)" marker-end="url(#mC)"/>
+<line x1="233" y1="234" x2="292" y2="250" stroke="#7c3aed" stroke-width="3" marker-end="url(#mC)"/>
+<rect x="18" y="420" width="744" height="30" rx="8" fill="#ede9fe"/>
+<text x="32" y="441" font-size="15" font-weight="700" fill="#7c3aed">TESTED ✓  dashboard agent reachable</text>
+<text x="22" y="480" font-size="14.5" fill="#334155">As 1a, plus the agents send their location, logs and CPU/memory to the dashboard.</text>
+</g>
+<g transform="translate(840,640)">
+<rect x="0" y="0" width="780" height="500" rx="16" fill="#fff" stroke="#ea580c" stroke-width="3"/>
+<rect x="0" y="0" width="780" height="62" rx="16" fill="#ea580c"/><rect x="0" y="40" width="780" height="22" fill="#ea580c"/>
+<text x="22" y="40" font-size="23" font-weight="700" fill="#fff">D. Step 2 · Perlmutter</text>
+<text x="758" y="40" font-size="15" fill="#fff" text-anchor="end" font-family="Menlo, monospace">--backend nersc</text>
+<rect x="18" y="78" width="234" height="308" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="28" y="100" font-size="14" font-weight="700" fill="#334155">Your Mac</text>
+<rect x="273" y="78" width="234" height="296" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="283" y="100" font-size="14" font-weight="700" fill="#334155">Internet</text>
+<rect x="533" y="78" width="234" height="206" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="543" y="100" font-size="14" font-weight="700" fill="#334155">NERSC Perlmutter</text>
+<rect x="533" y="296" width="234" height="90" rx="10" fill="#f8fafc" stroke="#e2e8f0"/>
+<text x="543" y="318" font-size="14" font-weight="700" fill="#334155">shelley</text>
+<rect x="30" y="110" width="210" height="54" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="42" y="131" font-size="15" font-weight="600" fill="#0f172a">Driver + LLM relay</text>
+<text x="42" y="151" font-size="12.5" fill="#475569">run.py, in Docker</text>
+<rect x="30" y="180" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="42" y="201" font-size="15" font-weight="600" fill="#b4bcc8">Agents ×2</text>
+<text x="42" y="221" font-size="12.5" fill="#c8cfd8">processes in Docker</text>
+<rect x="30" y="250" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="42" y="271" font-size="15" font-weight="600" fill="#b4bcc8">Redis exchange</text>
+<text x="42" y="291" font-size="12.5" fill="#c8cfd8">local only</text>
+<rect x="30" y="320" width="210" height="54" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="42" y="341" font-size="15" font-weight="600" fill="#0f172a">SSH tunnel :18000</text>
+<text x="42" y="361" font-size="12.5" fill="#475569">to shelley</text>
+<rect x="285" y="110" width="210" height="54" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="297" y="131" font-size="15" font-weight="600" fill="#0f172a">Academy exchange</text>
+<text x="297" y="151" font-size="12.5" fill="#475569">hosted, internet</text>
+<rect x="285" y="250" width="210" height="54" rx="8" fill="#fff" stroke="#d6dbe2" stroke-width="1.2" stroke-dasharray="5 4"/>
+<text x="297" y="271" font-size="15" font-weight="600" fill="#b4bcc8">Dashboard agent</text>
+<text x="297" y="291" font-size="12.5" fill="#c8cfd8">dashboard.academy-agents.org</text>
+<rect x="285" y="180" width="210" height="54" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="297" y="201" font-size="15" font-weight="600" fill="#0f172a">Globus Compute</text>
+<text x="297" y="221" font-size="12.5" fill="#475569">cloud service</text>
+<rect x="285" y="320" width="210" height="40" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="297" y="345.0" font-size="15" font-weight="600" fill="#0f172a">Globus Auth (login)</text>
+<rect x="545" y="110" width="210" height="54" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="557" y="131" font-size="15" font-weight="600" fill="#0f172a">Endpoint</text>
+<text x="557" y="151" font-size="12.5" fill="#475569">login node, --detach</text>
+<rect x="545" y="200" width="210" height="70" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="557" y="221" font-size="15" font-weight="600" fill="#0f172a">Agents ×2</text>
+<text x="557" y="241" font-size="12.5" fill="#475569">Slurm job, debug QOS, CPU node</text>
+<rect x="545" y="320" width="210" height="54" rx="8" fill="#ffedd5" stroke="#ea580c" stroke-width="2"/>
+<text x="557" y="341" font-size="15" font-weight="600" fill="#0f172a">glm-5.3-flash (vLLM)</text>
+<text x="557" y="361" font-size="12.5" fill="#475569">shelley.als.lbl.gov</text>
+<line x1="233" y1="164" x2="292" y2="180" stroke="#ea580c" stroke-width="3" marker-end="url(#mD)"/>
+<line x1="490" y1="180" x2="550" y2="164" stroke="#ea580c" stroke-width="3" marker-end="url(#mD)"/>
+<line x1="650" y1="164" x2="650" y2="200" stroke="#ea580c" stroke-width="3" marker-end="url(#mD)"/>
+<line x1="240" y1="137" x2="285" y2="137" stroke="#ea580c" stroke-width="3" marker-start="url(#mD)" marker-end="url(#mD)"/>
+<line x1="557" y1="200" x2="462" y2="164" stroke="#ea580c" stroke-width="3" marker-start="url(#mD)" marker-end="url(#mD)"/>
+<polyline points="240,150 262,150 262,347 240,347" fill="none" stroke="#ea580c" stroke-width="3" marker-end="url(#mD)"/>
+<polyline points="135,374 135,394 650,394 650,374" fill="none" stroke="#ea580c" stroke-width="3" marker-end="url(#mD)"/>
+<rect x="18" y="420" width="744" height="30" rx="8" fill="#ffedd5"/>
+<text x="32" y="441" font-size="15" font-weight="700" fill="#ea580c">NEXT  not run yet</text>
+<text x="22" y="480" font-size="14.5" fill="#334155">Globus Compute starts the agents on a compute node; every LLM call goes back through the Mac to shelley.</text>
+</g>
+<metadata><c2pa:manifest>AAAWgmp1bWIAAAAeanVtZGMycGEAEQAQgAAAqgA4m3EDYzJwYQAAABZcanVtYgAAAEdqdW1kYzJtYQARABCAAACqADibcQN1cm46YzJwYTo2MDQyNTU5ZS05YmIxLTRlNTEtOWQxNy1kODQ0OWMxN2JmZmQAAAADl2p1bWIAAAApanVtZGMyYXMAEQAQgAAAqgA4m3EDYzJwYS5hc3NlcnRpb25zAAAAALxqdW1iAAAARGp1bWRjYm9yABEAEIAAAKoAOJtxE2MycGEuaW5ncmVkaWVudC52MwAAAAAYYzJzaHx68aliWz4geIlU0Nz+aH8AAABwY2JvcqNpZGM6Zm9ybWF0bWltYWdlL3N2Zyt4bWxqaW5zdGFuY2VJRHgseG1wOmlpZDo2OGMwZWU5Ny05NjUxLTRkYjQtYWUwOS00NGNiNmE3MjkyNzVscmVsYXRpb25zaGlwaHBhcmVudE9mAAAB4mp1bWIAAABBanVtZGNib3IAEQAQgAAAqgA4m3ETYzJwYS5hY3Rpb25zLnYyAAAAABhjMnNo+O4YZLInQgs3w9dxwtcylgAAAZljYm9yomdhY3Rpb25zgqJmYWN0aW9ua2MycGEub3BlbmVkanBhcmFtZXRlcnOha2luZ3JlZGllbnRzgaJjdXJseC1zZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmluZ3JlZGllbnQudjNkaGFzaFggL4PjBZkwYn5hXvqZaYSIVNGJrmtqVCZwEmPdBDjddpikZmFjdGlvbngdY29tLmFudGhyb3BpYy5jbGF1ZGUucHJvdmlkZWRqcGFyYW1ldGVyc6F4H2NvbS5hbnRocm9waWMub3JpZ2luLWNvbmZpZGVuY2VndW5rbm93bmtkZXNjcmlwdGlvbnhmQ2xhdWRlIHByb3ZpZGVkIHRoaXMgZmlsZSBhdCB0aGUgcmVxdWVzdCBvZiBhIHVzZXIgYW5kIG1heSBoYXZlIGNyZWF0ZWQgb3IgbW9kaWZpZWQgdGhlIGZpbGUgY29udGVudHMubXNvZnR3YXJlQWdlbnShZG5hbWVmQ2xhdWRlcmFsbEFjdGlvbnNJbmNsdWRlZPUAAADIanVtYgAAAEBqdW1kY2JvcgARABCAAACqADibcRNjMnBhLmhhc2guZGF0YQAAAAAYYzJzaMgSr41XHrkqGpNcBJvL3NYAAACAY2JvcqVjYWxnZnNoYTI1NmNwYWRMAAAAAAAAAAAAAAAAZGhhc2hYIKvyxgn9RKecjNSoc1xs6PPO9ebEsnbX2ZdHA/uiEZ5GZG5hbWVuanVtYmYgbWFuaWZlc3RqZXhjbHVzaW9uc4GiZXN0YXJ0GVQdZmxlbmd0aBkeBAAAAj5qdW1iAAAAJ2p1bWRjMmNsABEAEIAAAKoAOJtxA2MycGEuY2xhaW0udjIAAAACD2Nib3KlY2FsZ2ZzaGEyNTZpc2lnbmF0dXJleE1zZWxmI2p1bWJmPS9jMnBhL3VybjpjMnBhOjYwNDI1NTllLTliYjEtNGU1MS05ZDE3LWQ4NDQ5YzE3YmZmZC9jMnBhLnNpZ25hdHVyZWppbnN0YW5jZUlEeCx4bXA6aWlkOmZjZGI1OGY1LWVkZWMtNGM0NC05N2YxLTFlMjAzYzY2ZjEzN3JjcmVhdGVkX2Fzc2VydGlvbnODomN1cmx4LXNlbGYjanVtYmY9YzJwYS5hc3NlcnRpb25zL2MycGEuaW5ncmVkaWVudC52M2RoYXNoWCAvg+MFmTBifmFe+plphIhU0Ymua2pUJnASY90EON12mKJjdXJseCpzZWxmI2p1bWJmPWMycGEuYXNzZXJ0aW9ucy9jMnBhLmFjdGlvbnMudjJkaGFzaFgg2LOfvZnOT/ny76B81ASAF5DzFMpC2K1y+Yx6IBgeMA2iY3VybHgpc2VsZiNqdW1iZj1jMnBhLmFzc2VydGlvbnMvYzJwYS5oYXNoLmRhdGFkaGFzaFgggdaEfkNucTgvvEzhFZTnkI1FFOeImF6E+rr0FcdtduJ0Y2xhaW1fZ2VuZXJhdG9yX2luZm+jZG5hbWVvQW50aHJvcGljIEZpbGVzZ3ZlcnNpb25lMS4wLjBrc3BlY1ZlcnNpb25lMi40LjAAABA4anVtYgAAAChqdW1kYzJjcwARABCAAACqADibcQNjMnBhLnNpZ25hdHVyZQAAABAIY2JvctKEWQISogEmGCFZAgowggIGMIIBjaADAgECAhRA5aAK7sI50L64g/oGQgU9Z1UTADAKBggqhkjOPQQDAzBJMRcwFQYDVQQKEw5BbnRocm9waWMsIFBCQzEuMCwGA1UEAxMlQW50aHJvcGljIENvbnRlbnQgQ3JlZGVudGlhbHMgUm9vdCBDQTAeFw0yNjA4MDcxODQzNTZaFw0yODA4MDYxOTQzNTZaMEQxFzAVBgNVBAoTDkFudGhyb3BpYywgUEJDMSkwJwYDVQQDEyBBbnRocm9waWMgQ2xhdWRlIENvbnRlbnQgU2lnbmluZzBZMBMGByqGSM49AgEGCCqGSM49AwEHA0IABJh6CmvLUBgFFNU0vUKlOVtE6djd17L5SuwX0LemFisBM3dkd/3cyjxFA3Qo5S46fX0/ihY0VZ7mfb9KF703t5OjWDBWMA4GA1UdDwEB/wQEAwIHgDAVBgNVHSUEDjAMBgorBgEEAYPoXgIBMAwGA1UdEwEB/wQCMAAwHwYDVR0jBBgwFoAUzlHiBIFOZFsj+OPEz5o+nMHXXMIwCgYIKoZIzj0EAwMDZwAwZAIwMXMdFJ4BetLLVY7ORuE9noqbbAZOZn/aArXyTwFAZfKrPzxF2vPoJNf1+UCdg1XGAjBwX1zd9WGqYkqmL5SFqw1QySjr1zJfpJM9+1rdDwSPLMOPOjKuiXjoU/pUUeG9RwmhY3BhZFkNngAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAPZYQEbOvvGDANrgyZU7xl4Ky8eHjKtEkkGAGuyy7dKrEqUuTF7yLGYan/CLI0S9oKfQvrqlU7UPCDFQvdzr8BTQOLQ=</c2pa:manifest></metadata></svg>

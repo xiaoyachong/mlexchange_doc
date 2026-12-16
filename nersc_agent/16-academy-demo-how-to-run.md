@@ -1,0 +1,184 @@
+# Academy demo (`forge_academy_multiagents`): what it is and how to run it
+
+Author: Xiaoya Chong · Date: 2026-12-16 (Pacific) · Status: **Steps 0, 1a and 1b tested on the Mac; Step 2 (Perlmutter) not run yet**
+
+A walkthrough of Tanny's Academy proof of concept, with the results of our own runs. For what Academy is and where it could fit in FORGE, see [`13-academy-analysis.md`](13-academy-analysis.md). The repo's own README (`als-computing/forge_academy_multiagents`) has every option and troubleshooting entry; this doc is the short path through it.
+
+Secrets are left out: no keys, tokens, endpoint IDs or dashboard IDs. `<nersc-user>`, `<your-user>` and `<…>` are placeholders.
+
+---
+
+## 1. What the demo is
+
+Two copies of the same Academy agent run at the same time, each on its own half of a set of synthetic 1D X-ray scattering patterns. For each pattern, an agent sends a short text summary (about 200 tokens) to an LLM (GLM-5.3-flash on `shelley.als.lbl.gov`), which picks one of two tools, `find_peaks` for crystalline patterns or `analyze_diffuse_signal` for amorphous ones, and the agent then runs that tool itself. The same code runs on a laptop with a local message server, on a laptop through Academy's internet exchange, or on Perlmutter via Globus Compute; only `--backend` changes.
+
+The agents never call the LLM directly: an **LLM relay agent** on the Mac forwards their requests. That is how agents on Perlmutter can use an LLM only the Mac can reach.
+
+---
+
+## 2. The four ways to run it
+
+![The four modes: A. Step 0 local (blue), B. Step 1a hosted exchange (green), C. Step 1b dashboard (purple), D. Step 2 Perlmutter (orange). Coloured parts are used in that mode, grey parts are not.](images/academy-four-modes.png)
+
+| Mode | `--backend` | Agents run on | Messages go through | Globus | NERSC | Our result (Dec 16) |
+|---|---|---|---|---|---|---|
+| **A. Step 0: local** | `local` | the Mac (Docker) | Redis on the Mac | no | no | ✅ fake LLM: 50% (expected); real LLM: **20/20 correct** |
+| **B. Step 1a: hosted exchange** | `hosted` | the Mac (Docker) | Academy's server | login | no | ✅ fake LLM, ratio 1.82, overlap 94% |
+| **C. Step 1b: dashboard** | `hosted --dashboard` | the Mac (Docker) | Academy's server | login | no | ✅ dashboard agent reachable |
+| **D. Step 2: Perlmutter** | `nersc` | a Perlmutter CPU node (Slurm) | Academy's server | login + Globus Compute | yes | ⏳ next |
+
+Steps A–C never contact NERSC: no Slurm job, no files, no allocation used.
+
+---
+
+## 3. Setup (once, on the Mac)
+
+Needs only Docker. In the repo folder:
+
+```bash
+cp .env.example .env
+docker compose build
+docker compose run --rm app pytest -q        # 8 passed
+```
+
+`.env` holds every setting; each step below says what it needs.
+
+---
+
+## 4. Step 0: local (mode A)
+
+**Without an LLM** (the fake relay always answers `find_peaks`):
+
+```bash
+docker compose run --rm app python run.py --backend local --llm fake
+```
+
+**With the real LLM.** Open the tunnel in a separate terminal and leave it running (no output means it is up):
+
+```bash
+ssh -N -L 18000:localhost:8000 <your-user>@shelley.als.lbl.gov
+curl http://localhost:18000/v1/models        # another terminal: lists glm-5.3-flash
+docker compose run --rm app python run.py --backend local --log-level INFO
+```
+
+**Our results:**
+
+| | Fake LLM | Real LLM |
+|---|---|---|
+| Agents | 2 PIDs, 1 host | 2 PIDs, 1 host |
+| Concurrency (ratio / overlap) | 2.00 / 100% | 1.92 / 92% |
+| Relay calls / errors | 20 / 0 | 20 / 0 |
+| Accuracy | 50% (by design) | **100% (20/20)** |
+| Wall time | 3.2 s | 629 s (**about 60 s per LLM call**, 470 output tokens each) |
+
+The real-LLM calls were much slower than the 5–9 s the repo's README expects: either shelley was busy or the model "thinks" at length. To test, add `LLM_EXTRA_BODY={"chat_template_kwargs": {"enable_thinking": false}}` to `.env` and rerun with `--n 4`.
+
+---
+
+## 5. Step 1a: hosted exchange (mode B)
+
+```bash
+docker compose run --rm app python run.py --backend hosted --llm fake
+```
+
+The first run prints a Globus link. Open it, choose Lawrence Berkeley National Laboratory, sign in, allow the Academy app, and paste the code back at `Enter the auth code:` (run without `-T`, so the prompt can read it). The code works once; tokens are then kept in the Docker volume `academy-test_globus-tokens` and renewed automatically.
+
+**Why Globus:** Academy's exchange is a public internet service, so it needs to know who owns which mailboxes. The login asks only for the Academy exchange and your identity (`openid`), **no file access**; it changes nothing on NERSC. Revoke it any time at app.globus.org → Settings → Consents.
+
+**Result:** same as the local fake run (ratio 1.82, overlap 94%, accuracy 50%), 5.8 s instead of 3.2 s because every message crosses the internet.
+
+---
+
+## 6. Step 1b: dashboard (mode C, optional)
+
+1. Open https://dashboard.academy-agents.org/ and click **Federated Login** (going straight to `/home` shows `{"detail":"Not authenticated"}` until you log in). Use the same LBL identity.
+2. Click **+ New Agent** and copy its UUID into `.env` as `USER_AGENT_ID=<uuid>`.
+3. Run, then click **View** on the dashboard agent:
+
+   ```bash
+   docker compose run --rm app python run.py --backend hosted --llm fake --dashboard --hold 120
+   ```
+
+**Result:** `dashboard agent … is reachable`; for the 120 s hold, both agents show on the map with live log lines and CPU/memory.
+
+Each agent looks up its location for the map through ipinfo.io, which sends your public IP to that service.
+
+---
+
+## 7. Step 2: Perlmutter (mode D, next)
+
+![Step 2 in detail: (1) launch through Globus Compute to the endpoint and a Slurm job, (2) messages through the Academy exchange, (3) each LLM call back through the relay on the Mac and the SSH tunnel to shelley.](images/academy-step2-architecture.png)
+
+**One-time setup.** On Perlmutter: `mkdir -p $PSCRATCH/SYNAPS`. From the Mac, in the repo folder:
+
+```bash
+rsync -a --exclude .env --exclude results --exclude .venv --exclude __pycache__ \
+  ./ <nersc-user>@perlmutter.nersc.gov:/pscratch/sd/<u>/<nersc-user>/SYNAPS/forge_academy_multiagents/
+```
+
+(add `-e "ssh -i ~/.ssh/nersc"` if you use `sshproxy`). Then on a login node:
+
+```bash
+cd $PSCRATCH/SYNAPS/forge_academy_multiagents
+module load conda
+./nersc/setup_perlmutter.sh                          # conda env + endpoint config; asks for a Globus login once
+conda activate $PWD/conda_env
+globus-compute-endpoint start academy-test --detach
+cat ~/.globus_compute/academy-test/endpoint.json     # the endpoint ID
+```
+
+Fill in `.env` on the Mac: `GLOBUS_COMPUTE_ENDPOINT_ID`, `NERSC_ACCOUNT` (the **CPU** allocation, without `_g`) and `NERSC_ENV_ACTIVATE` (the script prints the exact line).
+
+**Run:**
+
+```bash
+docker compose run --rm app python run.py --backend nersc --llm fake      # plumbing first
+docker compose run --rm app python run.py --backend nersc                 # real LLM, tunnel open
+```
+
+**Good result:** Placement shows one `nid…` host, one Slurm job ID and two PIDs; ratio about 2; `squeue -u $USER` shows one job while it runs.
+
+**What it changes on Perlmutter:** only `$PSCRATCH/SYNAPS/forge_academy_multiagents/` (the code and `conda_env/`), `~/.globus_compute/academy-test/` (endpoint config and logs, an existing template is kept as `.orig`), and a little CPU allocation (debug QOS, 1 node, 30 min per run). Nothing else in `SYNAPS/` is touched and nothing is deleted. The endpoint runs as your NERSC user: stop it when you are done, and keep the Globus token volumes private.
+
+**What the first run will answer** (open items in the repo's README): compute nodes reaching the hosted exchange over HTTPS, Python 3.13 with Globus Compute on Perlmutter, `debug` QOS with `constraint: cpu` for the account, and data moving cleanly between the arm64 Mac and x86_64 Perlmutter.
+
+---
+
+## 8. Reading the output
+
+| Section | Good result |
+|---|---|
+| **Placement** | 2 distinct PIDs (Step 2: one `nid…` host and one Slurm job) |
+| **Agent state** | every pattern processed, 0 errors; relay calls = number of patterns |
+| **Concurrency** | ratio about 2 and overlap near 100% (with `--sequential`: about 1 and 0%) |
+| **Tool choice** | fake LLM: exactly 50%; real LLM: well above 50% |
+
+Every record is saved on the Mac in `results/run-<time>-<backend>-<llm>.json`.
+
+---
+
+## 9. Problems we hit
+
+| Symptom | Fix |
+|---|---|
+| Real-LLM run seems stuck after `processing (concurrent)` | not stuck: each call took about 60 s; 10 patterns per agent ≈ 10 min |
+| `--dashboard needs USER_AGENT_ID in .env` | create a dashboard agent on the site (section 6) and set `USER_AGENT_ID` |
+| `{"detail":"Not authenticated"}` on the dashboard site | open the start page and use **Federated Login**, not `/home` |
+| `rsync … mkdir failed` (Step 2) | `mkdir -p $PSCRATCH/SYNAPS` on Perlmutter first |
+
+---
+
+## 10. Shut down
+
+```bash
+# Perlmutter (after Step 2)
+conda activate $PSCRATCH/SYNAPS/forge_academy_multiagents/conda_env
+globus-compute-endpoint stop academy-test
+squeue -u $USER                                  # scancel <job-id> if anything is left
+
+# Mac
+docker compose down                              # stops Redis
+# Ctrl-C the SSH tunnel; optionally Stop the dashboard agent on the site
+```
+
+To remove everything: delete the project folder on `$PSCRATCH` and `~/.globus_compute/academy-test`, and on the Mac `docker volume rm academy-test_globus-tokens academy-test_globus-compute`.
