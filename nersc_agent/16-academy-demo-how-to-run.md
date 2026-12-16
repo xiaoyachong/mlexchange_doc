@@ -23,8 +23,8 @@ The agents never call the LLM directly: an **LLM relay agent** on the Mac forwar
 | Mode | `--backend` | Agents run on | Messages go through | Globus | NERSC | Our result (Dec 16) |
 |---|---|---|---|---|---|---|
 | **A. Step 0: local** | `local` | the Mac (Docker) | Redis on the Mac | no | no | ✅ fake LLM: 50% (expected); real LLM: **20/20 correct** |
-| **B. Step 1a: hosted exchange** | `hosted` | the Mac (Docker) | Academy's server | login | no | ✅ fake LLM, ratio 1.82, overlap 94% |
-| **C. Step 1b: dashboard** | `hosted --dashboard` | the Mac (Docker) | Academy's server | login | no | ✅ dashboard agent reachable |
+| **B. Step 1a: hosted exchange** | `hosted` | the Mac (Docker) | Academy's server | login | no | ✅ fake LLM: ratio 1.82, overlap 94%; real LLM (with 1b): **4/4 correct** |
+| **C. Step 1b: dashboard** | `hosted --dashboard` | the Mac (Docker) | Academy's server | login | no | ✅ dashboard agent reachable; logs and stats shown, fake and real LLM |
 | **D. Step 2: Perlmutter** | `nersc` | a Perlmutter CPU node (Slurm) | Academy's server | login + Globus Compute | yes | ⏳ next |
 
 Steps A–C never contact NERSC: no Slurm job, no files, no allocation used.
@@ -99,7 +99,15 @@ The first run prints a Globus link. Open it, choose Lawrence Berkeley National L
    docker compose run --rm app python run.py --backend hosted --llm fake --dashboard --hold 120
    ```
 
-**Result:** `dashboard agent … is reachable`; for the 120 s hold, both agents show on the map with live log lines and CPU/memory.
+**Result:** `dashboard agent … is reachable`; for the 120 s hold, both agents show on the map with live log lines and CPU/memory (about 157 MB each, no GPU, *Terminated* once the run ends).
+
+**With the real LLM** (tunnel open), as one short run:
+
+```bash
+docker compose run --rm app python run.py --backend hosted --dashboard --n 4 --hold 60
+```
+
+Our result: 4/4 correct, relay 4 calls and 0 errors, ratio 1.80. Each LLM call took about 70 s and the hosted exchange held through those silences, which is the path Step 2 uses.
 
 Each agent looks up its location for the map through ipinfo.io, which sends your public IP to that service.
 
