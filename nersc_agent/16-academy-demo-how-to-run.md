@@ -1,6 +1,6 @@
 # Academy demo (`forge_academy_multiagents`): what it is and how to run it
 
-Author: Xiaoya Chong · Date: 2026-12-16 (Pacific) · Status: **Steps 0, 1a and 1b tested on the Mac; Step 2 (Perlmutter) not run yet**
+Author: Xiaoya Chong · Date: 2026-12-16 (Pacific) · Status: **all four modes tested (Dec 16–17), with the fake and the real LLM**
 
 A walkthrough of Tanny's Academy proof of concept, with the results of our own runs. For what Academy is and where it could fit in FORGE, see [`13-academy-analysis.md`](13-academy-analysis.md). The repo's own README (`als-computing/forge_academy_multiagents`) has every option and troubleshooting entry; this doc is the short path through it.
 
@@ -25,7 +25,7 @@ The agents never call the LLM directly: an **LLM relay agent** on the Mac forwar
 | **A. Step 0: local** | `local` | the Mac (Docker) | Redis on the Mac | no | no | ✅ fake LLM: 50% (expected); real LLM: **20/20 correct** |
 | **B. Step 1a: hosted exchange** | `hosted` | the Mac (Docker) | Academy's server | login | no | ✅ fake LLM: ratio 1.82, overlap 94%; real LLM (with 1b): **4/4 correct** |
 | **C. Step 1b: dashboard** | `hosted --dashboard` | the Mac (Docker) | Academy's server | login | no | ✅ dashboard agent reachable; logs and stats shown, fake and real LLM |
-| **D. Step 2: Perlmutter** | `nersc` | a Perlmutter CPU node (Slurm) | Academy's server | login + Globus Compute | yes | ⏳ next |
+| **D. Step 2: Perlmutter** | `nersc` | a Perlmutter CPU node (Slurm) | Academy's server | login + Globus Compute | yes | ✅ fake LLM: agents on `nid005154`, ratio 1.83; real LLM: **4/4 correct**, agents on `nid004235` |
 
 Steps A–C never contact NERSC: no Slurm job, no files, no allocation used.
 
@@ -113,7 +113,7 @@ Each agent looks up its location for the map through ipinfo.io, which sends your
 
 ---
 
-## 7. Step 2: Perlmutter (mode D, next)
+## 7. Step 2: Perlmutter (mode D)
 
 ![Step 2 in detail: (1) launch through Globus Compute to the endpoint and a Slurm job, (2) messages through the Academy exchange, (3) each LLM call back through the relay on the Mac and the SSH tunnel to shelley.](images/academy-step2-architecture.png)
 
@@ -148,7 +148,11 @@ docker compose run --rm app python run.py --backend nersc                 # real
 
 **What it changes on Perlmutter:** only `$PSCRATCH/SYNAPS/forge_academy_multiagents/` (the code and `conda_env/`), `~/.globus_compute/academy-test/` (endpoint config and logs, an existing template is kept as `.orig`), and a little CPU allocation (debug QOS, 1 node, 30 min per run). Nothing else in `SYNAPS/` is touched and nothing is deleted. The endpoint runs as your NERSC user: stop it when you are done, and keep the Globus token volumes private.
 
-**What the first run will answer** (open items in the repo's README): compute nodes reaching the hosted exchange over HTTPS, Python 3.13 with Globus Compute on Perlmutter, `debug` QOS with `constraint: cpu` for the account, and data moving cleanly between the arm64 Mac and x86_64 Perlmutter.
+**Our first run (Dec 17, fake LLM):** agents ready after 34.9 s (including the Slurm queue), both on `nid005154` in one job, 0 errors, ratio 1.83, overlap 92%, accuracy 50% as expected. That settles four open items in the repo's README: compute nodes reach the hosted exchange over HTTPS, Globus Compute works with Python 3.13 on Perlmutter, `debug` QOS with `constraint: cpu` is accepted (account `als`), and the arrays move cleanly between the arm64 Mac and x86_64 Perlmutter.
+
+**With the real LLM (Dec 17):** `--backend nersc --n 4 --dashboard --hold 60` with the tunnel open: agents ready after 49.1 s, both on `nid004235` (job 63375591), relay 4 calls and 0 errors, **4/4 correct**, ratio 1.79. Each LLM call went Perlmutter → exchange → relay on the Mac → tunnel → shelley and back, and took about 13 s (shelley was much faster than on Dec 16, when calls took 60–70 s).
+
+**Start the endpoint on a login node, not inside a job.** Started on a compute node inside an interactive allocation, its `sbatch` inherits that job's Slurm settings and fails with `Job request does not match any supported policy` (it also dies when the job ends). Check `hostname` shows `login…` and `echo $SLURM_JOB_ID` is empty first; the endpoint then lives on that login node (stop it there).
 
 ---
 
@@ -173,6 +177,8 @@ Every record is saved on the Mac in `results/run-<time>-<backend>-<llm>.json`.
 | `--dashboard needs USER_AGENT_ID in .env` | create a dashboard agent on the site (section 6) and set `USER_AGENT_ID` |
 | `{"detail":"Not authenticated"}` on the dashboard site | open the start page and use **Federated Login**, not `/home` |
 | `rsync … mkdir failed` (Step 2) | `mkdir -p $PSCRATCH/SYNAPS` on Perlmutter first |
+| `sbatch: error: Job request does not match any supported policy` (Step 2) | the endpoint (or your test) ran inside a Slurm job: stop it, `exit` to a login node, start it there |
+| `globus-compute-endpoint list` crashes with `'Texttable' object has no attribute '_width'` | display bug only; the endpoint is running. Read the ID from `~/.globus_compute/academy-test/endpoint.json` |
 
 ---
 
