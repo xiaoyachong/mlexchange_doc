@@ -1,0 +1,660 @@
+{
+  "config": {
+    "backend": "local",
+    "llm": "real",
+    "n": 20,
+    "seed": 0,
+    "noise": 1.0,
+    "agents": 2,
+    "chunk": 10,
+    "sequential": false,
+    "fake_latency": 0.3,
+    "start_timeout": 1800,
+    "dashboard": false,
+    "hold": 0,
+    "log_level": "INFO"
+  },
+  "where": [
+    {
+      "agent": "agent-0",
+      "hostname": "267168f2c2a2",
+      "pid": 31,
+      "slurm_job_id": "",
+      "cpu_count": 10,
+      "python": "3.13.18",
+      "machine": "aarch64"
+    },
+    {
+      "agent": "agent-1",
+      "hostname": "267168f2c2a2",
+      "pid": 28,
+      "slurm_job_id": "",
+      "cpu_count": 10,
+      "python": "3.13.18",
+      "machine": "aarch64"
+    }
+  ],
+  "wall_seconds": 629.2195816040039,
+  "agent_states": [
+    {
+      "agent": "agent-0",
+      "patterns_processed": 10,
+      "batches": 1,
+      "tool_counts": {
+        "find_peaks": 6,
+        "analyze_diffuse_signal": 4
+      },
+      "errors": 0,
+      "llm_seconds": 629.1570882797241,
+      "tool_seconds": 0.04686617851257324
+    },
+    {
+      "agent": "agent-1",
+      "patterns_processed": 10,
+      "batches": 1,
+      "tool_counts": {
+        "find_peaks": 4,
+        "analyze_diffuse_signal": 6
+      },
+      "errors": 0,
+      "llm_seconds": 577.7038383483887,
+      "tool_seconds": 0.048229217529296875
+    }
+  ],
+  "relay_stats": {
+    "calls": 20,
+    "errors": 0,
+    "seconds": 1206.5751482610358,
+    "prompt_tokens": 15344,
+    "completion_tokens": 9368
+  },
+  "score": {
+    "accuracy": 1.0,
+    "n_scored": 20,
+    "per_agent_accuracy": {
+      "agent-0": 1.0,
+      "agent-1": 1.0
+    },
+    "confusion": {
+      "peaks": {
+        "find_peaks": 10
+      },
+      "diffuse": {
+        "analyze_diffuse_signal": 10
+      }
+    },
+    "misses": []
+  },
+  "concurrency": {
+    "busy_seconds": 629.2106437683105,
+    "overlap_seconds": 577.7453782558441,
+    "overlap_fraction": 0.9182066196397385,
+    "agent_spans": {
+      "agent-0": {
+        "start": 1797454108.063516,
+        "end": 1797454737.275126
+      },
+      "agent-1": {
+        "start": 1797454108.0640078,
+        "end": 1797454685.8209124
+      }
+    }
+  },
+  "records": [
+    {
+      "id": 0,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797454108.0640078,
+      "reason": "The pattern shows a smooth decaying background with several sharp, narrow spikes (e.g. q\u22482.13 with max 106 vs mean 53, q\u22482.31, q\u22482.4) characteristic of Bragg reflections rather than a broad diffuse halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454159.2210333,
+      "result": {
+        "n_peaks": 2,
+        "peaks": [
+          {
+            "q": 2.122504949569702,
+            "height": 125.93273750455647,
+            "fwhm": 0.037170566901904865
+          },
+          {
+            "q": 2.3303327560424805,
+            "height": 93.54520356433429,
+            "fwhm": 0.04270744030245385
+          }
+        ],
+        "noise_sigma": 4.4470932990887615
+      },
+      "t_end": 1797454159.2331626,
+      "label": "peaks"
+    },
+    {
+      "id": 1,
+      "agent": "agent-1",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454159.2344248,
+      "reason": "The pattern is smooth and broad with no sharp spikes (max barely exceeds mean in every bin), showing a gentle low-q decay with a broad hump near q\u22480.5\u20130.65 \u00c5\u207b\u00b9, characteristic of diffuse/amorphous scattering rather than Bragg reflections.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454225.1059866,
+      "result": {
+        "q_max": 0.6619373559951782,
+        "height": 57.65565582354273,
+        "fwhm": 0.5284390727161657,
+        "centroid": 0.7647585664396097,
+        "integrated_intensity": 32.86665205337327,
+        "correlation_length": 11.890084650410397
+      },
+      "t_end": 1797454225.1078577,
+      "label": "diffuse"
+    },
+    {
+      "id": 2,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797454108.063516,
+      "reason": "The pattern shows multiple sharp, narrow intensity spikes (bin maxima far above bin means, e.g. at q\u22480.56, 1.2\u20131.5, 1.94\u20132.03, 2.4\u20132.5 1/\u00c5) superimposed on a decaying background, characteristic of Bragg reflections from crystalline material rather than a single broad amorphous halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454196.1082473,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 1.9781800508499146,
+            "height": 121.6285435620266,
+            "fwhm": 0.022448840258881657
+          },
+          {
+            "q": 1.5047944784164429,
+            "height": 104.75027013718896,
+            "fwhm": 0.04599040808682884
+          },
+          {
+            "q": 1.2507827281951904,
+            "height": 67.83910719589157,
+            "fwhm": 0.03784783340440817
+          },
+          {
+            "q": 2.4400196075439453,
+            "height": 64.84458205487975,
+            "fwhm": 0.03288634130095395
+          },
+          {
+            "q": 0.592661440372467,
+            "height": 59.26910334252888,
+            "fwhm": 0.026955256729676184
+          }
+        ],
+        "noise_sigma": 4.737580857615877
+      },
+      "t_end": 1797454196.1207592,
+      "label": "peaks"
+    },
+    {
+      "id": 3,
+      "agent": "agent-0",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454196.1223795,
+      "reason": "The pattern shows a smooth, monotonically decaying intensity with a broad hump/shoulder near q \u2248 0.6\u20131.1 \u00c5\u207b\u00b9 and no sharp spikes (bin maxima barely exceed bin means), characteristic of a broad amorphous halo rather than Bragg reflections.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454263.2080398,
+      "result": {
+        "q_max": 1.0429550409317017,
+        "height": 39.43937969435906,
+        "fwhm": 1.3300484741377616,
+        "centroid": 1.2952722374336456,
+        "integrated_intensity": 47.35660852189619,
+        "correlation_length": 4.7240273037814084
+      },
+      "t_end": 1797454263.2112844,
+      "label": "diffuse"
+    },
+    {
+      "id": 4,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797454263.211524,
+      "reason": "The pattern shows a smooth decaying background with several sharp, narrow spikes (e.g., q\u22481.39, 1.85, and 2.2\u20132.4 where bin maxima far exceed bin means), characteristic of Bragg reflections rather than a broad amorphous halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454332.7252803,
+      "result": {
+        "n_peaks": 4,
+        "peaks": [
+          {
+            "q": 1.4008805751800537,
+            "height": 122.59884275530216,
+            "fwhm": 0.033375240066923446
+          },
+          {
+            "q": 2.370743751525879,
+            "height": 107.65376905727305,
+            "fwhm": 0.040656736375782446
+          },
+          {
+            "q": 2.2264187335968018,
+            "height": 90.68087445325789,
+            "fwhm": 0.028021340363032905
+          },
+          {
+            "q": 1.833855152130127,
+            "height": 33.45119494899958,
+            "fwhm": 0.03457620960391877
+          }
+        ],
+        "noise_sigma": 4.158998887228503
+      },
+      "t_end": 1797454332.7272763,
+      "label": "peaks"
+    },
+    {
+      "id": 5,
+      "agent": "agent-1",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454225.1079934,
+      "reason": "The pattern is a smooth, monotonically decaying curve with a broad shoulder near q\u22480.65 and no sharp spikes (bin maxima barely exceed bin means), indicating broad diffuse scattering rather than Bragg reflections.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454283.1770244,
+      "result": {
+        "q_max": 0.7196673154830933,
+        "height": 26.39944522712136,
+        "fwhm": 0.5790340835160281,
+        "centroid": 0.9163698028547138,
+        "integrated_intensity": 18.96870462841523,
+        "correlation_length": 10.851149329632964
+      },
+      "t_end": 1797454283.1793895,
+      "label": "diffuse"
+    },
+    {
+      "id": 6,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797454332.7274706,
+      "reason": "The pattern shows a sharp, narrow intensity spike near q \u2248 1.6 1/\u00c5 (max 111 vs. local mean ~50, confined to 1\u20132 bins) superimposed on a smooth decaying background, characteristic of a Bragg reflection rather than a broad diffuse halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454509.745759,
+      "result": {
+        "n_peaks": 2,
+        "peaks": [
+          {
+            "q": 1.6375733613967896,
+            "height": 124.35755578430481,
+            "fwhm": 0.03365543480534336
+          },
+          {
+            "q": 0.37906065583229065,
+            "height": 116.83264564080459,
+            "fwhm": 0.08796512766523634
+          }
+        ],
+        "noise_sigma": 4.872352258423231
+      },
+      "t_end": 1797454509.7480311,
+      "label": "peaks"
+    },
+    {
+      "id": 7,
+      "agent": "agent-1",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454283.1796055,
+      "reason": "The pattern shows a single very broad hump (FWHM ~1 \u00c5\u207b\u00b9) centered near q\u22481.57 \u00c5\u207b\u00b9 with bin maxima barely above bin means, indicating a smooth amorphous halo rather than sharp Bragg reflections.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454336.9390187,
+      "result": {
+        "q_max": 1.620254397392273,
+        "height": 71.81124937296062,
+        "fwhm": 0.8150438166212898,
+        "centroid": 1.6625000252285935,
+        "integrated_intensity": 65.06044300196342,
+        "correlation_length": 7.709015367083104
+      },
+      "t_end": 1797454336.9412367,
+      "label": "diffuse"
+    },
+    {
+      "id": 8,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797454509.7482686,
+      "reason": "The pattern shows a smooth decaying background with several sharp, narrow intensity spikes (e.g. near q\u22481.48, 1.8, and 2.4 1/\u00c5 where bin maxima far exceed bin means), characteristic of Bragg reflections from crystalline material rather than a broad amorphous halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454609.035518,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 2.515068531036377,
+            "height": 117.87335121075228,
+            "fwhm": 0.027141772537080205
+          },
+          {
+            "q": 1.4932485818862915,
+            "height": 83.34018581567938,
+            "fwhm": 0.09324701674329562
+          },
+          {
+            "q": 2.370743751525879,
+            "height": 76.3107683762324,
+            "fwhm": 0.042493345355749
+          },
+          {
+            "q": 1.7992172241210938,
+            "height": 59.13494625086343,
+            "fwhm": 0.04149967525419657
+          },
+          {
+            "q": 1.1757338047027588,
+            "height": 20.676091675780985,
+            "fwhm": 0.03806971630906138
+          }
+        ],
+        "noise_sigma": 5.551539525318336
+      },
+      "t_end": 1797454609.0473926,
+      "label": "peaks"
+    },
+    {
+      "id": 9,
+      "agent": "agent-1",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454336.941427,
+      "reason": "The pattern shows a single broad hump peaking near q\u22482.1 \u00c5\u207b\u00b9 with bin maxima only slightly above bin means (no sharp Bragg spikes), characteristic of an amorphous halo rather than crystalline reflections.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454393.8732162,
+      "result": {
+        "q_max": 2.1051859855651855,
+        "height": 37.993066252444756,
+        "fwhm": 0.49548793495448573,
+        "centroid": 1.9496907384137228,
+        "integrated_intensity": 24.166815143086765,
+        "correlation_length": 12.680803837850751
+      },
+      "t_end": 1797454393.875468,
+      "label": "diffuse"
+    },
+    {
+      "id": 10,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797454609.0515275,
+      "reason": "The pattern shows several sharp, narrow peaks (bin max far above bin mean) at q \u2248 0.56, 1.66 and 2.77 \u00c5\u207b\u00b9 riding on a smooth decaying background, characteristic of Bragg reflections rather than a broad amorphous halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454666.8864267,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 0.5811154842376709,
+            "height": 138.48938104180445,
+            "fwhm": 0.0466717257499933
+          },
+          {
+            "q": 1.677984356880188,
+            "height": 116.27327134601066,
+            "fwhm": 0.03764717475416228
+          },
+          {
+            "q": 1.833855152130127,
+            "height": 66.22559497882973,
+            "fwhm": 0.012979427253067916
+          },
+          {
+            "q": 1.2854207754135132,
+            "height": 60.66642683163362,
+            "fwhm": 0.01635329978517688
+          },
+          {
+            "q": 2.797945261001587,
+            "height": 51.69593803194032,
+            "fwhm": 0.027520897694034166
+          }
+        ],
+        "noise_sigma": 3.9142569563334515
+      },
+      "t_end": 1797454666.8894176,
+      "label": "peaks"
+    },
+    {
+      "id": 11,
+      "agent": "agent-0",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454666.8896804,
+      "reason": "The pattern shows broad, smooth humps (a low-q rise with a shoulder near 0.65 1/\u00c5 and a very wide halo peaking near 2.2 1/\u00c5) with max/mean ratios close to 1, indicating diffuse amorphous scattering rather than sharp Bragg peaks.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454691.8146229,
+      "result": {
+        "q_max": 2.289921760559082,
+        "height": 41.87412300512883,
+        "fwhm": 0.7438243649329065,
+        "centroid": 1.7642023457481217,
+        "integrated_intensity": 46.22503784162419,
+        "correlation_length": 8.447135645719719
+      },
+      "t_end": 1797454691.8181744,
+      "label": "diffuse"
+    },
+    {
+      "id": 12,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797454393.8756707,
+      "reason": "The pattern shows several sharp, narrow intensity spikes (e.g., q\u22480.46, 0.74, 1.39, 2.31 where max greatly exceeds the local mean) rising above a smoothly decaying background, characteristic of Bragg reflections from crystalline material rather than a broad amorphous halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454470.284507,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 0.5060665607452393,
+            "height": 127.30321371098749,
+            "fwhm": 0.04139783292778688
+          },
+          {
+            "q": 1.3720157146453857,
+            "height": 122.27186312101576,
+            "fwhm": 0.05294502178953886
+          },
+          {
+            "q": 0.7138943076133728,
+            "height": 113.16188398592962,
+            "fwhm": 0.04811282768030665
+          },
+          {
+            "q": 0.9159491062164307,
+            "height": 66.08031597622417,
+            "fwhm": 0.029853332870366622
+          },
+          {
+            "q": 2.3303327560424805,
+            "height": 54.10069856607995,
+            "fwhm": 0.021921760856529353
+          }
+        ],
+        "noise_sigma": 4.802533659246164
+      },
+      "t_end": 1797454470.286799,
+      "label": "peaks"
+    },
+    {
+      "id": 13,
+      "agent": "agent-0",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454691.8187225,
+      "reason": "The pattern shows a single very broad hump (FWHM ~1 \u00c5\u207b\u00b9) centered near q\u22481.7\u20131.8 with no sharp narrow spikes, characteristic of an amorphous halo rather than Bragg reflections.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454709.5214748,
+      "result": {
+        "q_max": 1.7068493366241455,
+        "height": 115.30199947295422,
+        "fwhm": 0.69576377108859,
+        "centroid": 1.6586918794204955,
+        "integrated_intensity": 85.2455197183625,
+        "correlation_length": 9.030630176890257
+      },
+      "t_end": 1797454709.5235968,
+      "label": "diffuse"
+    },
+    {
+      "id": 14,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797454470.2870014,
+      "reason": "The pattern shows several sharp, narrow intensity spikes (q \u2248 0.93, 2.13, 2.68 1/\u00c5, plus a strong low-q feature) rising well above a smooth decaying background, characteristic of Bragg reflections from crystalline material.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454558.3631,
+      "result": {
+        "n_peaks": 6,
+        "peaks": [
+          {
+            "q": 0.4714285731315613,
+            "height": 119.78042075897585,
+            "fwhm": 0.030063843210459792
+          },
+          {
+            "q": 0.9044031500816345,
+            "height": 114.48791209030279,
+            "fwhm": 0.024831904372635192
+          },
+          {
+            "q": 2.116731882095337,
+            "height": 100.09821316873125,
+            "fwhm": 0.0405188683496306
+          },
+          {
+            "q": 2.6536202430725098,
+            "height": 76.89271496374454,
+            "fwhm": 0.023540710836980873
+          },
+          {
+            "q": 0.34442269802093506,
+            "height": 69.42874203492877,
+            "fwhm": 0.06086426861175848
+          },
+          {
+            "q": 0.14814090728759766,
+            "height": 34.70431167388172,
+            "fwhm": 0.015148985373076714
+          }
+        ],
+        "noise_sigma": 3.9032702261392265
+      },
+      "t_end": 1797454558.3775814,
+      "label": "peaks"
+    },
+    {
+      "id": 15,
+      "agent": "agent-1",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454558.3790848,
+      "reason": "The pattern shows a single broad hump peaking near q\u22481.9 \u00c5\u207b\u00b9 with smooth, low max/mean contrast and no sharp narrow reflections, characteristic of an amorphous halo rather than Bragg peaks.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454605.8651125,
+      "result": {
+        "q_max": 1.903131127357483,
+        "height": 51.21168938903453,
+        "fwhm": 0.9267153743421433,
+        "centroid": 1.8314999764784459,
+        "integrated_intensity": 47.044918090701934,
+        "correlation_length": 6.780059424005881
+      },
+      "t_end": 1797454605.868007,
+      "label": "diffuse"
+    },
+    {
+      "id": 16,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797454709.5237663,
+      "reason": "The pattern shows several sharp, narrow intensity spikes (e.g., q\u22480.46 with max 189 vs. mean 130, q\u22481.2\u20131.3 with max ~155, q\u22482.59 with max 47.7) standing well above a smoothly decaying background, characteristic of Bragg reflections from crystalline material.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454724.906425,
+      "result": {
+        "n_peaks": 3,
+        "peaks": [
+          {
+            "q": 0.4483366012573242,
+            "height": 150.26799793773347,
+            "fwhm": 0.044729422434922526
+          },
+          {
+            "q": 1.2507827281951904,
+            "height": 147.05248553378118,
+            "fwhm": 0.04307247776614127
+          },
+          {
+            "q": 2.572798490524292,
+            "height": 57.59907564352192,
+            "fwhm": 0.01992757758005201
+          }
+        ],
+        "noise_sigma": 4.403265866785229
+      },
+      "t_end": 1797454724.9101999,
+      "label": "peaks"
+    },
+    {
+      "id": 17,
+      "agent": "agent-1",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454605.8682375,
+      "reason": "The pattern shows a single broad, smooth hump peaking near q\u22482.0 1/\u00c5 with no sharp narrow spikes (bin maxima barely exceed bin means), characteristic of an amorphous halo rather than Bragg reflections.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454643.1405435,
+      "result": {
+        "q_max": 2.030137062072754,
+        "height": 87.41250150179111,
+        "fwhm": 0.5212574399623501,
+        "centroid": 1.8989656800088444,
+        "integrated_intensity": 53.96637609172159,
+        "correlation_length": 12.05390048271237
+      },
+      "t_end": 1797454643.1463845,
+      "label": "diffuse"
+    },
+    {
+      "id": 18,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797454643.1472783,
+      "reason": "The pattern is a smooth decaying background with sharp, narrow spikes (max \u226b bin mean) at q \u2248 1.29 and 2.22 1/\u00c5, characteristic of Bragg reflections rather than a broad amorphous halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454685.8190272,
+      "result": {
+        "n_peaks": 2,
+        "peaks": [
+          {
+            "q": 1.3142857551574707,
+            "height": 112.4250247355627,
+            "fwhm": 0.029906474607842737
+          },
+          {
+            "q": 2.2379648685455322,
+            "height": 64.73988473988358,
+            "fwhm": 0.024330281574939935
+          }
+        ],
+        "noise_sigma": 4.059696777030863
+      },
+      "t_end": 1797454685.8209124,
+      "label": "peaks"
+    },
+    {
+      "id": 19,
+      "agent": "agent-0",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797454724.9104486,
+      "reason": "The pattern shows broad humps (halos near q\u22480.85 and q\u22481.7 1/A) with bin maxima only slightly above bin means, indicating wide diffuse features rather than sharp Bragg peaks.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797454737.2725985,
+      "result": {
+        "q_max": 1.7645792961120605,
+        "height": 54.87725893394886,
+        "fwhm": 0.9970856695677448,
+        "centroid": 1.5806321615333567,
+        "integrated_intensity": 66.91784748964201,
+        "correlation_length": 6.301550106425122
+      },
+      "t_end": 1797454737.275126,
+      "label": "diffuse"
+    }
+  ]
+}

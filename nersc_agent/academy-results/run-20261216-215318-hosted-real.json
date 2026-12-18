@@ -1,0 +1,212 @@
+{
+  "config": {
+    "backend": "hosted",
+    "llm": "real",
+    "n": 4,
+    "seed": 0,
+    "noise": 1.0,
+    "agents": 2,
+    "chunk": 10,
+    "sequential": false,
+    "fake_latency": 0.3,
+    "start_timeout": 1800,
+    "dashboard": true,
+    "hold": 60.0,
+    "log_level": "WARNING"
+  },
+  "where": [
+    {
+      "agent": "agent-0",
+      "hostname": "518df405ec29",
+      "pid": 29,
+      "slurm_job_id": "",
+      "cpu_count": 10,
+      "python": "3.13.18",
+      "machine": "aarch64"
+    },
+    {
+      "agent": "agent-1",
+      "hostname": "518df405ec29",
+      "pid": 32,
+      "slurm_job_id": "",
+      "cpu_count": 10,
+      "python": "3.13.18",
+      "machine": "aarch64"
+    }
+  ],
+  "wall_seconds": 156.7531774044037,
+  "agent_states": [
+    {
+      "agent": "agent-0",
+      "patterns_processed": 2,
+      "batches": 1,
+      "tool_counts": {
+        "find_peaks": 2,
+        "analyze_diffuse_signal": 0
+      },
+      "errors": 0,
+      "llm_seconds": 156.58377361297607,
+      "tool_seconds": 0.01139521598815918
+    },
+    {
+      "agent": "agent-1",
+      "patterns_processed": 2,
+      "batches": 1,
+      "tool_counts": {
+        "find_peaks": 0,
+        "analyze_diffuse_signal": 2
+      },
+      "errors": 0,
+      "llm_seconds": 125.59210562705994,
+      "tool_seconds": 0.012057781219482422
+    }
+  ],
+  "relay_stats": {
+    "calls": 4,
+    "errors": 0,
+    "seconds": 280.8769562530215,
+    "prompt_tokens": 3052,
+    "completion_tokens": 2118
+  },
+  "score": {
+    "accuracy": 1.0,
+    "n_scored": 4,
+    "per_agent_accuracy": {
+      "agent-0": 1.0,
+      "agent-1": 1.0
+    },
+    "confusion": {
+      "peaks": {
+        "find_peaks": 2
+      },
+      "diffuse": {
+        "analyze_diffuse_signal": 2
+      }
+    },
+    "misses": []
+  },
+  "concurrency": {
+    "busy_seconds": 156.59635996818542,
+    "overlap_seconds": 125.60297226905823,
+    "overlap_fraction": 0.8020810464213606,
+    "agent_spans": {
+      "agent-0": {
+        "start": 1797457776.096701,
+        "end": 1797457932.6930609
+      },
+      "agent-1": {
+        "start": 1797457776.0994165,
+        "end": 1797457901.704966
+      }
+    }
+  },
+  "records": [
+    {
+      "id": 0,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797457776.096701,
+      "reason": "The pattern shows a smooth decaying background with sharp, narrow intensity spikes (e.g., at q\u22482.13 and 2.31 1/\u00c5 rising far above neighboring bins), characteristic of Bragg reflections from crystalline material rather than a broad diffuse halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797457830.9989762,
+      "result": {
+        "n_peaks": 2,
+        "peaks": [
+          {
+            "q": 2.122504949569702,
+            "height": 125.93273750455647,
+            "fwhm": 0.037170566901904865
+          },
+          {
+            "q": 2.3303327560424805,
+            "height": 93.54520356433429,
+            "fwhm": 0.04270744030245385
+          }
+        ],
+        "noise_sigma": 4.4470932990887615
+      },
+      "t_end": 1797457831.0084732,
+      "label": "peaks"
+    },
+    {
+      "id": 1,
+      "agent": "agent-1",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797457776.0994165,
+      "reason": "The pattern shows only broad, slowly varying intensity (a wide hump near q\u22480.5\u20130.65 \u00c5\u207b\u00b9 on a decaying background) with max/mean ratios close to 1 in every bin, indicating diffuse scattering rather than sharp Bragg peaks.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797457850.5291321,
+      "result": {
+        "q_max": 0.6619373559951782,
+        "height": 57.65565582354273,
+        "fwhm": 0.5284390727161657,
+        "centroid": 0.7647585664396097,
+        "integrated_intensity": 32.86665205337327,
+        "correlation_length": 11.890084650410397
+      },
+      "t_end": 1797457850.5389113,
+      "label": "diffuse"
+    },
+    {
+      "id": 2,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797457831.0096643,
+      "reason": "The pattern shows several narrow peaks whose bin maxima far exceed the local mean (e.g., q\u22481.48 max 94.8 vs mean 51.2; q\u22481.94 max 94.1 vs mean 29.3; q\u22482.4 max 56.5 vs mean 22.2), characteristic of sharp Bragg reflections rather than a broad diffuse halo.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797457932.6911626,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 1.9781800508499146,
+            "height": 121.6285435620266,
+            "fwhm": 0.022448840258881657
+          },
+          {
+            "q": 1.5047944784164429,
+            "height": 104.75027013718896,
+            "fwhm": 0.04599040808682884
+          },
+          {
+            "q": 1.2507827281951904,
+            "height": 67.83910719589157,
+            "fwhm": 0.03784783340440817
+          },
+          {
+            "q": 2.4400196075439453,
+            "height": 64.84458205487975,
+            "fwhm": 0.03288634130095395
+          },
+          {
+            "q": 0.592661440372467,
+            "height": 59.26910334252888,
+            "fwhm": 0.026955256729676184
+          }
+        ],
+        "noise_sigma": 4.737580857615877
+      },
+      "t_end": 1797457932.6930609,
+      "label": "peaks"
+    },
+    {
+      "id": 3,
+      "agent": "agent-1",
+      "tool": "analyze_diffuse_signal",
+      "t_start": 1797457850.5402975,
+      "reason": "The pattern is a smooth, monotonically decaying curve with no sharp Bragg peaks (bin mean and max are nearly identical everywhere) and only a broad hump near q \u2248 0.8\u20131.0 \u00c5\u207b\u00b9, characteristic of an amorphous halo rather than crystalline reflections.",
+      "parsed_from_text": false,
+      "t_llm_done": 1797457901.7026875,
+      "result": {
+        "q_max": 1.0429550409317017,
+        "height": 39.43937969435906,
+        "fwhm": 1.3300484741377616,
+        "centroid": 1.2952722374336456,
+        "integrated_intensity": 47.35660852189619,
+        "correlation_length": 4.7240273037814084
+      },
+      "t_end": 1797457901.704966,
+      "label": "diffuse"
+    }
+  ]
+}

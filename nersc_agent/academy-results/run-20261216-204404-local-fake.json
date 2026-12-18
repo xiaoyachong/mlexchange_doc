@@ -1,0 +1,739 @@
+{
+  "config": {
+    "backend": "local",
+    "llm": "fake",
+    "n": 20,
+    "seed": 0,
+    "noise": 1.0,
+    "agents": 2,
+    "chunk": 10,
+    "sequential": false,
+    "fake_latency": 0.3,
+    "start_timeout": 1800,
+    "dashboard": false,
+    "hold": 0,
+    "log_level": "WARNING"
+  },
+  "where": [
+    {
+      "agent": "agent-0",
+      "hostname": "fb633479557a",
+      "pid": 31,
+      "slurm_job_id": "",
+      "cpu_count": 10,
+      "python": "3.13.18",
+      "machine": "aarch64"
+    },
+    {
+      "agent": "agent-1",
+      "hostname": "fb633479557a",
+      "pid": 28,
+      "slurm_job_id": "",
+      "cpu_count": 10,
+      "python": "3.13.18",
+      "machine": "aarch64"
+    }
+  ],
+  "wall_seconds": 3.194141149520874,
+  "agent_states": [
+    {
+      "agent": "agent-0",
+      "patterns_processed": 10,
+      "batches": 1,
+      "tool_counts": {
+        "find_peaks": 10,
+        "analyze_diffuse_signal": 0
+      },
+      "errors": 0,
+      "llm_seconds": 3.168630599975586,
+      "tool_seconds": 0.018615007400512695
+    },
+    {
+      "agent": "agent-1",
+      "patterns_processed": 10,
+      "batches": 1,
+      "tool_counts": {
+        "find_peaks": 10,
+        "analyze_diffuse_signal": 0
+      },
+      "errors": 0,
+      "llm_seconds": 3.167358636856079,
+      "tool_seconds": 0.01985764503479004
+    }
+  ],
+  "relay_stats": {
+    "calls": 20,
+    "errors": 0,
+    "seconds": 5.999999999999998
+  },
+  "score": {
+    "accuracy": 0.5,
+    "n_scored": 20,
+    "per_agent_accuracy": {
+      "agent-0": 0.6,
+      "agent-1": 0.4
+    },
+    "confusion": {
+      "peaks": {
+        "find_peaks": 10
+      },
+      "diffuse": {
+        "find_peaks": 10
+      }
+    },
+    "misses": [
+      {
+        "id": 1,
+        "agent": "agent-1",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 3,
+        "agent": "agent-0",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 5,
+        "agent": "agent-1",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 7,
+        "agent": "agent-1",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 9,
+        "agent": "agent-1",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 11,
+        "agent": "agent-0",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 13,
+        "agent": "agent-0",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 15,
+        "agent": "agent-1",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 17,
+        "agent": "agent-1",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      },
+      {
+        "id": 19,
+        "agent": "agent-0",
+        "label": "diffuse",
+        "tool": "find_peaks",
+        "reason": "fake relay always picks find_peaks",
+        "error": null
+      }
+    ]
+  },
+  "concurrency": {
+    "busy_seconds": 3.1875176429748535,
+    "overlap_seconds": 3.1869442462921143,
+    "overlap_fraction": 0.9998201118403209,
+    "agent_spans": {
+      "agent-0": {
+        "start": 1797453841.087832,
+        "end": 1797453844.275208
+      },
+      "agent-1": {
+        "start": 1797453841.0876904,
+        "end": 1797453844.2750328
+      }
+    }
+  },
+  "records": [
+    {
+      "id": 0,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453841.0876904,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453841.4025607,
+      "result": {
+        "n_peaks": 2,
+        "peaks": [
+          {
+            "q": 2.122504949569702,
+            "height": 125.93273750455647,
+            "fwhm": 0.037170566901904865
+          },
+          {
+            "q": 2.3303327560424805,
+            "height": 93.54520356433429,
+            "fwhm": 0.04270744030245385
+          }
+        ],
+        "noise_sigma": 4.4470932990887615
+      },
+      "t_end": 1797453841.4038422,
+      "label": "peaks"
+    },
+    {
+      "id": 1,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453841.4038541,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453841.7183127,
+      "result": {
+        "n_peaks": 0,
+        "peaks": [],
+        "noise_sigma": 4.712371578159028
+      },
+      "t_end": 1797453841.7204971,
+      "label": "diffuse"
+    },
+    {
+      "id": 2,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453841.087832,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453841.4032943,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 1.9781800508499146,
+            "height": 121.6285435620266,
+            "fwhm": 0.022448840258881657
+          },
+          {
+            "q": 1.5047944784164429,
+            "height": 104.75027013718896,
+            "fwhm": 0.04599040808682884
+          },
+          {
+            "q": 1.2507827281951904,
+            "height": 67.83910719589157,
+            "fwhm": 0.03784783340440817
+          },
+          {
+            "q": 2.4400196075439453,
+            "height": 64.84458205487975,
+            "fwhm": 0.03288634130095395
+          },
+          {
+            "q": 0.592661440372467,
+            "height": 59.26910334252888,
+            "fwhm": 0.026955256729676184
+          }
+        ],
+        "noise_sigma": 4.737580857615877
+      },
+      "t_end": 1797453841.4050355,
+      "label": "peaks"
+    },
+    {
+      "id": 3,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453841.4050486,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453841.7191148,
+      "result": {
+        "n_peaks": 0,
+        "peaks": [],
+        "noise_sigma": 8.8191362868174
+      },
+      "t_end": 1797453841.7207487,
+      "label": "diffuse"
+    },
+    {
+      "id": 4,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453841.7207634,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453842.0378377,
+      "result": {
+        "n_peaks": 4,
+        "peaks": [
+          {
+            "q": 1.4008805751800537,
+            "height": 122.59884275530216,
+            "fwhm": 0.033375240066923446
+          },
+          {
+            "q": 2.370743751525879,
+            "height": 107.65376905727305,
+            "fwhm": 0.040656736375782446
+          },
+          {
+            "q": 2.2264187335968018,
+            "height": 90.68087445325789,
+            "fwhm": 0.028021340363032905
+          },
+          {
+            "q": 1.833855152130127,
+            "height": 33.45119494899958,
+            "fwhm": 0.03457620960391877
+          }
+        ],
+        "noise_sigma": 4.158998887228503
+      },
+      "t_end": 1797453842.0400352,
+      "label": "peaks"
+    },
+    {
+      "id": 5,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453841.720511,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453842.0379143,
+      "result": {
+        "n_peaks": 0,
+        "peaks": [],
+        "noise_sigma": 3.9657276812089766
+      },
+      "t_end": 1797453842.0397425,
+      "label": "diffuse"
+    },
+    {
+      "id": 6,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453842.040047,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453842.3559442,
+      "result": {
+        "n_peaks": 2,
+        "peaks": [
+          {
+            "q": 1.6375733613967896,
+            "height": 124.35755578430481,
+            "fwhm": 0.03365543480534336
+          },
+          {
+            "q": 0.37906065583229065,
+            "height": 116.83264564080459,
+            "fwhm": 0.08796512766523634
+          }
+        ],
+        "noise_sigma": 4.872352258423231
+      },
+      "t_end": 1797453842.357698,
+      "label": "peaks"
+    },
+    {
+      "id": 7,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453842.0397599,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453842.3559458,
+      "result": {
+        "n_peaks": 0,
+        "peaks": [],
+        "noise_sigma": 6.57671337757499
+      },
+      "t_end": 1797453842.3593056,
+      "label": "diffuse"
+    },
+    {
+      "id": 8,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453842.3577147,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453842.6756082,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 2.515068531036377,
+            "height": 117.87335121075228,
+            "fwhm": 0.027141772537080205
+          },
+          {
+            "q": 1.4932485818862915,
+            "height": 83.34018581567938,
+            "fwhm": 0.09324701674329562
+          },
+          {
+            "q": 2.370743751525879,
+            "height": 76.3107683762324,
+            "fwhm": 0.042493345355749
+          },
+          {
+            "q": 1.7992172241210938,
+            "height": 59.13494625086343,
+            "fwhm": 0.04149967525419657
+          },
+          {
+            "q": 1.1757338047027588,
+            "height": 20.676091675780985,
+            "fwhm": 0.03806971630906138
+          }
+        ],
+        "noise_sigma": 5.551539525318336
+      },
+      "t_end": 1797453842.6774523,
+      "label": "peaks"
+    },
+    {
+      "id": 9,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453842.359321,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453842.6760917,
+      "result": {
+        "n_peaks": 1,
+        "peaks": [
+          {
+            "q": 2.0185909271240234,
+            "height": 43.05475897720611,
+            "fwhm": 0.010513457976259065
+          }
+        ],
+        "noise_sigma": 5.73250933811458
+      },
+      "t_end": 1797453842.677505,
+      "label": "diffuse"
+    },
+    {
+      "id": 10,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453842.677469,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453842.9951348,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 0.5811154842376709,
+            "height": 138.48938104180445,
+            "fwhm": 0.0466717257499933
+          },
+          {
+            "q": 1.677984356880188,
+            "height": 116.27327134601066,
+            "fwhm": 0.03764717475416228
+          },
+          {
+            "q": 1.833855152130127,
+            "height": 66.22559497882973,
+            "fwhm": 0.012979427253067916
+          },
+          {
+            "q": 1.2854207754135132,
+            "height": 60.66642683163362,
+            "fwhm": 0.01635329978517688
+          },
+          {
+            "q": 2.797945261001587,
+            "height": 51.69593803194032,
+            "fwhm": 0.027520897694034166
+          }
+        ],
+        "noise_sigma": 3.9142569563334515
+      },
+      "t_end": 1797453842.9966888,
+      "label": "peaks"
+    },
+    {
+      "id": 11,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453842.996702,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453843.3097475,
+      "result": {
+        "n_peaks": 1,
+        "peaks": [
+          {
+            "q": 0.6908023357391357,
+            "height": 54.3396478266369,
+            "fwhm": 0.020584843836233373
+          }
+        ],
+        "noise_sigma": 6.756267627167302
+      },
+      "t_end": 1797453843.3116338,
+      "label": "diffuse"
+    },
+    {
+      "id": 12,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453842.6775162,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453842.9947298,
+      "result": {
+        "n_peaks": 5,
+        "peaks": [
+          {
+            "q": 0.5060665607452393,
+            "height": 127.30321371098749,
+            "fwhm": 0.04139783292778688
+          },
+          {
+            "q": 1.3720157146453857,
+            "height": 122.27186312101576,
+            "fwhm": 0.05294502178953886
+          },
+          {
+            "q": 0.7138943076133728,
+            "height": 113.16188398592962,
+            "fwhm": 0.04811282768030665
+          },
+          {
+            "q": 0.9159491062164307,
+            "height": 66.08031597622417,
+            "fwhm": 0.029853332870366622
+          },
+          {
+            "q": 2.3303327560424805,
+            "height": 54.10069856607995,
+            "fwhm": 0.021921760856529353
+          }
+        ],
+        "noise_sigma": 4.802533659246164
+      },
+      "t_end": 1797453842.9966602,
+      "label": "peaks"
+    },
+    {
+      "id": 13,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453843.3116484,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453843.6343703,
+      "result": {
+        "n_peaks": 1,
+        "peaks": [
+          {
+            "q": 2.3303327560424805,
+            "height": 18.422026884303477,
+            "fwhm": 0.0172122758724861
+          }
+        ],
+        "noise_sigma": 5.752945213635316
+      },
+      "t_end": 1797453843.6358256,
+      "label": "diffuse"
+    },
+    {
+      "id": 14,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453842.9966722,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453843.309934,
+      "result": {
+        "n_peaks": 6,
+        "peaks": [
+          {
+            "q": 0.4714285731315613,
+            "height": 119.78042075897585,
+            "fwhm": 0.030063843210459792
+          },
+          {
+            "q": 0.9044031500816345,
+            "height": 114.48791209030279,
+            "fwhm": 0.024831904372635192
+          },
+          {
+            "q": 2.116731882095337,
+            "height": 100.09821316873125,
+            "fwhm": 0.0405188683496306
+          },
+          {
+            "q": 2.6536202430725098,
+            "height": 76.89271496374454,
+            "fwhm": 0.023540710836980873
+          },
+          {
+            "q": 0.34442269802093506,
+            "height": 69.42874203492877,
+            "fwhm": 0.06086426861175848
+          },
+          {
+            "q": 0.14814090728759766,
+            "height": 34.70431167388172,
+            "fwhm": 0.015148985373076714
+          }
+        ],
+        "noise_sigma": 3.9032702261392265
+      },
+      "t_end": 1797453843.3121908,
+      "label": "peaks"
+    },
+    {
+      "id": 15,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453843.3122041,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453843.6343706,
+      "result": {
+        "n_peaks": 1,
+        "peaks": [
+          {
+            "q": 0.43101760745048523,
+            "height": 44.56889578656506,
+            "fwhm": 0.028494521643134266
+          }
+        ],
+        "noise_sigma": 5.806623733519256
+      },
+      "t_end": 1797453843.6356192,
+      "label": "diffuse"
+    },
+    {
+      "id": 16,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453843.6358387,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453843.952806,
+      "result": {
+        "n_peaks": 3,
+        "peaks": [
+          {
+            "q": 0.4483366012573242,
+            "height": 150.26799793773347,
+            "fwhm": 0.044729422434922526
+          },
+          {
+            "q": 1.2507827281951904,
+            "height": 147.05248553378118,
+            "fwhm": 0.04307247776614127
+          },
+          {
+            "q": 2.572798490524292,
+            "height": 57.59907564352192,
+            "fwhm": 0.01992757758005201
+          }
+        ],
+        "noise_sigma": 4.403265866785229
+      },
+      "t_end": 1797453843.9550955,
+      "label": "peaks"
+    },
+    {
+      "id": 17,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453843.635635,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453843.9528053,
+      "result": {
+        "n_peaks": 1,
+        "peaks": [
+          {
+            "q": 2.0416829586029053,
+            "height": 68.64553203961623,
+            "fwhm": 0.06725090036245117
+          }
+        ],
+        "noise_sigma": 6.813626903798538
+      },
+      "t_end": 1797453843.9550755,
+      "label": "diffuse"
+    },
+    {
+      "id": 18,
+      "agent": "agent-1",
+      "tool": "find_peaks",
+      "t_start": 1797453843.9550908,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453844.2729485,
+      "result": {
+        "n_peaks": 2,
+        "peaks": [
+          {
+            "q": 1.3142857551574707,
+            "height": 112.4250247355627,
+            "fwhm": 0.029906474607842737
+          },
+          {
+            "q": 2.2379648685455322,
+            "height": 64.73988473988358,
+            "fwhm": 0.024330281574939935
+          }
+        ],
+        "noise_sigma": 4.059696777030863
+      },
+      "t_end": 1797453844.2750328,
+      "label": "peaks"
+    },
+    {
+      "id": 19,
+      "agent": "agent-0",
+      "tool": "find_peaks",
+      "t_start": 1797453843.9551122,
+      "reason": "fake relay always picks find_peaks",
+      "parsed_from_text": false,
+      "t_llm_done": 1797453844.2729487,
+      "result": {
+        "n_peaks": 0,
+        "peaks": [],
+        "noise_sigma": 6.680956541943754
+      },
+      "t_end": 1797453844.275208,
+      "label": "diffuse"
+    }
+  ]
+}

@@ -14,6 +14,14 @@ Two copies of the same Academy agent run at the same time, each on its own half 
 
 The agents never call the LLM directly: an **LLM relay agent** on the Mac forwards their requests. That is how agents on Perlmutter can use an LLM only the Mac can reach.
 
+**Input and output of one run** (the Perlmutter run with the real LLM; patterns from `seed 0`):
+
+![Four synthetic patterns. Patterns 0 and 2 have sharp peaks and the LLM chose find_peaks (2 and 5 peaks found); patterns 1 and 3 have broad humps and the LLM chose analyze_diffuse_signal (humps at q = 0.66 and 1.04). All four correct, LLM calls 10-18 s.](images/academy-nersc-real-patterns.png)
+
+- **Input:** synthetic 1D patterns I(q), 512 points, q = 0.05–3 Å⁻¹, labelled `peaks` or `diffuse` (the label is used only for scoring). The data is not saved: it is regenerated from `n`, `seed` and `noise`, which each results file records.
+- **What the LLM sees:** about 200 tokens of text per pattern (overall statistics and 32 q-bins of mean and max intensity), a system prompt, and the two tool definitions. It must call exactly one tool and give a one-sentence reason (`temperature 0`).
+- **Output, per pattern:** the tool chosen, the LLM's reason, the tool's result (peak positions and widths, or the hump's position, width and correlation length) and timings. The agent runs the tool on the full 512 points, so its numbers are more precise than the q values the LLM quotes.
+
 ---
 
 ## 2. The four ways to run it
@@ -111,6 +119,12 @@ Our result: 4/4 correct, relay 4 calls and 0 errors, ratio 1.80. Each LLM call t
 
 Each agent looks up its location for the map through ipinfo.io, which sends your public IP to that service.
 
+What the dashboard shows (Dec 16, Mac run with the fake LLM): the two agents with their memory and CPU (*Terminated* once the run ended), and one log line per pattern streamed over the exchange, the two agents interleaved because they run at the same time.
+
+![Dashboard tab: agent-0 and agent-1, terminated, CPU 0%, about 157 MB memory each, no GPU.](images/academy-dashboard-agents.png)
+
+![Logs tab: 20 lines, one per pattern, agent-0 and agent-1 alternating, each find_peaks with an LLM time of about 0.5 s (fake relay plus the exchange round trip).](images/academy-dashboard-logs.png)
+
 ---
 
 ## 7. Step 2: Perlmutter (mode D)
@@ -165,7 +179,19 @@ docker compose run --rm app python run.py --backend nersc                 # real
 | **Concurrency** | ratio about 2 and overlap near 100% (with `--sequential`: about 1 and 0%) |
 | **Tool choice** | fake LLM: exactly 50%; real LLM: well above 50% |
 
-Every record is saved on the Mac in `results/run-<time>-<backend>-<llm>.json`.
+Every record is saved on the Mac in `results/run-<time>-<backend>-<llm>.json`. Copies of our runs are in [`academy-results/`](academy-results/) (no IDs, keys or user names in them):
+
+| File | Mode | LLM | Correct | Agents ran on |
+|---|---|---|---|---|
+| [`run-20261216-204404-local-fake.json`](academy-results/run-20261216-204404-local-fake.json) | Step 0 | fake | 10/20 (by design) | Mac (Docker) |
+| [`run-20261216-205857-local-real.json`](academy-results/run-20261216-205857-local-real.json) | Step 0 | real | **20/20** | Mac (Docker) |
+| [`run-20261216-210724-hosted-fake.json`](academy-results/run-20261216-210724-hosted-fake.json) | Step 1a | fake | 10/20 (by design) | Mac (Docker) |
+| [`run-20261216-212607-hosted-fake.json`](academy-results/run-20261216-212607-hosted-fake.json) | Step 1b | fake | 10/20 (by design) | Mac (Docker) |
+| [`run-20261216-215318-hosted-real.json`](academy-results/run-20261216-215318-hosted-real.json) | Steps 1a + 1b | real | **4/4** | Mac (Docker) |
+| [`run-20261217-185633-nersc-fake.json`](academy-results/run-20261217-185633-nersc-fake.json) | Step 2 | fake | 10/20 (by design) | Perlmutter `nid005154` |
+| [`run-20261217-190221-nersc-real.json`](academy-results/run-20261217-190221-nersc-real.json) | Step 2 | real | **4/4** | Perlmutter `nid004235` |
+
+Each file holds `config` (backend, LLM, `n`, `seed`, `noise`), `where` (host, PID, Slurm job per agent), `agent_states`, `relay_stats` (calls, seconds, tokens), `score`, `concurrency`, and one entry in `records` per pattern (label, agent, tool, reason, result, timings). The Mac run with the real LLM and 4 patterns is plotted in [`images/academy-hosted-real-patterns.png`](images/academy-hosted-real-patterns.png).
 
 ---
 
